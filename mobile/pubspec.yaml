@@ -1,0 +1,49 @@
+name: flashcard_quiz_app
+description: "Offline-first Flashcard Quiz App with Spaced Repetition (FSRS), Decks, Media, Statistics, Backup, and Arabic/English RTL/LTR support."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  drift: ^2.28.2
+  sqlite3: ^2.9.4
+  sqlite3_flutter_libs: ^0.5.42
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  uuid: ^4.5.1
+  intl: ^0.20.2
+  shared_preferences: ^2.5.3
+  crypto: ^3.0.6
+  archive: ^4.0.7
+  xml: ^7.0.1
+  audioplayers: ^6.5.1
+  image_picker: ^1.2.1
+  file_picker: ^10.3.3
+  fl_chart: ^0.70.2
+  share_plus: ^12.0.1
+  google_sign_in: ^6.3.0
+  googleapis: ^13.2.0
+  http: ^1.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.28.0
+  build_runner: ^2.5.4
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+  generate: true
+  shaders:
+    - shaders/metaball_glass.frag

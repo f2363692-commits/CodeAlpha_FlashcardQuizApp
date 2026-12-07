@@ -1,0 +1,79 @@
+# === Secrets, Keystores & Environment Files (NEVER COMMIT) ===
+key.properties
+**/key.properties
+local.properties
+**/local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*credentials*.json
+*service-account*.json
+
+# === Local Databases & Sensitive User/Backup Dumps (NEVER COMMIT) ===
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.backup.zip
+*.backup.json
+
+# === Logs & Diagnostic Crash Dumps ===
+*.log
+replay_pid*.log
+*.hprof
+hs_err_pid*.log
+
+# === Build Artifacts & Package Outputs ===
+*.apk
+*.aab
+*.ipa
+mobile/build/
+**/build/
+mobile/.dart_tool/
+**/.dart_tool/
+mobile/.pub/
+mobile/.pub-cache/
+mobile/.flutter-plugins
+gateway/dist/
+gateway/coverage/
+coverage/
+
+# === Dependencies & Platform Tooling Caches ===
+gateway/node_modules/
+node_modules/
+gateway/.wrangler/
+.wrangler/
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+.cxx/
+**/.cxx/
+ios/Pods/
+**/ios/Pods/
+ephemeral/
+**/.symlinks/
+
+# === Local Scratch / Temporary Verification Artifacts ===
+scratch/
+
+# === IDE & OS Temporary Files ===
+.idea/
+**/.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

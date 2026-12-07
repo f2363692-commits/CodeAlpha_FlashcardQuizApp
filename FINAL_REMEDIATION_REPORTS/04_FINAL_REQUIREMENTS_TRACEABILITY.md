@@ -1,0 +1,17 @@
+# Final Requirements Traceability Matrix
+
+| Requirement / Audit Group | Implementation Artifact(s) | Verification Evidence | Final Status |
+|---|---|---|---|
+| **CodeAlpha Task 1 — Create/Edit/Delete Flashcards & Answer Toggle (`Show Answer` / `Previous` / `Next`)** | `flashcard_form_screen.dart`, `study_home_tab.dart`, `study_session_screen.dart`, `flashcard_repository.dart` | `app_widget_test.dart`, `ui_skeleton_and_theme_test.dart`, `repositories_and_backup_test.dart` (`45/45` pass) | **VERIFIED PASS** |
+| **FSRS-5 Spaced Repetition Engine (`Again`/`Hard`/`Good`/`Easy`)** | `fsrs5_engine.dart`, `fsrs_models.dart`, `study_repository.dart`, `study_session_screen.dart` | `fsrs5_engine_test.dart` (5 ref tests), `app_widget_test.dart` (`FND-001` + `DEF-002`) | **VERIFIED PASS** |
+| **Offline-First SQLite + Drift Persistence (No Laravel / No Firebase)** | `app_database.dart`, `outbox_helper.dart`, `sync_diagnostics_repository.dart` | `repositories_and_backup_test.dart`, `regression_coverage_test.dart` (`FND-010`), `pubspec.yaml` check | **VERIFIED PASS** |
+| **Decks Management & Uncategorized Remap** | `decks_tab.dart` (`_DeckDialogContent` for `FND-009`), `deck_repository.dart` | `regression_coverage_test.dart` (create/cancel/edit/hold-to-delete), `repositories_and_backup_test.dart` | **VERIFIED PASS** |
+| **Statistics & 14-Day Activity Chart** | `statistics_repository.dart`, `statistics_tab.dart` (`FND-006`) | `regression_coverage_test.dart` (`FND-006` LTR/RTL narrow layout) + live screenshot `SM-S928B` | **VERIFIED PASS** |
+| **Local Overdue Consistency (`FND-003`)** | `flashcard_repository.dart`, `statistics_repository.dart` | `repositories_and_backup_test.dart` (`FND-003` local-midnight boundary unit test) | **VERIFIED PASS** |
+| **Honest Offline UX (No Misleading Sync Badges — `FND-002`)** | `study_home_tab.dart` | `regression_coverage_test.dart` (`FND-002`) + live screenshot `SM-S928B` | **VERIFIED PASS** |
+| **Motion Engineering & Shaders (`FND-004`, `FND-005`, `FND-007`, `FND-010`)** | `slide_to_confirm.dart`, `interactive_theme_switch.dart`, `optical_glass.dart`, `metaball_glass.frag` | `motion_components_test.dart`, `regression_coverage_test.dart`, `--profile` telemetry on `R5CWC4KJJ2F` | **VERIFIED PASS** |
+| **Bilingual Arabic/English (RTL/LTR) & Light/Dark Themes** | `app_en.arb`, `app_ar.arb`, `app_theme.dart`, `settings_tab.dart` | `app_widget_test.dart`, `ui_skeleton_and_theme_test.dart`, `regression_coverage_test.dart`, live device run | **VERIFIED PASS** |
+| **Local JSON/ZIP Backup & Restore** | `backup_service.dart`, `settings_tab.dart` | `repositories_and_backup_test.dart` (ZIP integrity, path traversal rejection, SHA-256, corrupt JSON rejection) | **VERIFIED PASS** |
+| **Local Media Validation & Storage (Images & Audio)** | `media_storage_service.dart`, `card_media_widgets.dart` | Validation/storage/missing-file fallback verified (`repositories_and_backup_test.dart`, `regression_coverage_test.dart`); **live `.mp3` hardware playback on `R5CWC4KJJ2F`: `NOT VERIFIED`** | **PARTIAL (`NOT VERIFIED` hardware audio)** |
+| **Google Drive AppData Backup (OAuth Client)** | `google_drive_backup_service.dart`, `google_account_controller.dart` | Unit tests mock/error handling pass (`google_drive_backup_service_test.dart`); **live OAuth Cloud Console SHA-1 sign-in: `NOT VERIFIED`** | **PARTIAL (`NOT VERIFIED` live OAuth)** |
+| **iOS Platform Target** | Flutter multi-platform codebase | Windows host environment without macOS/Xcode (`NOT VERIFIED`) | **NOT VERIFIED (`BLOCKED BY ENVIRONMENT`)** |

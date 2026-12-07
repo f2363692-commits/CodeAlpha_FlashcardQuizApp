@@ -1,0 +1,12 @@
+# Copy this file to `key.properties` (gitignored) OR export the equivalent
+# environment variables before running a release build:
+#   ANDROID_KEYSTORE_PATH
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+#
+# Never commit `key.properties` or `.jks` / `.keystore` files to version control.
+storePassword=
+keyPassword=
+keyAlias=
+storeFile=

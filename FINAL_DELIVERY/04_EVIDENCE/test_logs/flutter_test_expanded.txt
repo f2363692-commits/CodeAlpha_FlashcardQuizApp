@@ -1,0 +1,47 @@
+00:00 +0: loading E:/Flashcard Quiz App/mobile/test/unit/fsrs5_engine_test.dart
+00:00 +0: E:/Flashcard Quiz App/mobile/test/unit/fsrs5_engine_test.dart: Fsrs5Engine reference tests (FR-FSRS-01..07, NFR-14) pins algorithmVersion and parametersVersion
+00:00 +1: E:/Flashcard Quiz App/mobile/test/unit/fsrs5_engine_test.dart: Fsrs5Engine reference tests (FR-FSRS-01..07, NFR-14) new card transitions across Again / Hard / Good / Easy
+00:00 +2: E:/Flashcard Quiz App/mobile/test/unit/fsrs5_engine_test.dart: Fsrs5Engine reference tests (FR-FSRS-01..07, NFR-14) difficulty stays clamped in [1.0, 10.0] and lapses increment on Again
+00:00 +3: E:/Flashcard Quiz App/mobile/test/unit/fsrs5_engine_test.dart: Fsrs5Engine reference tests (FR-FSRS-01..07, NFR-14) respects maximumIntervalDays and retrievability decays over time
+00:00 +4: E:/Flashcard Quiz App/mobile/test/unit/fsrs5_engine_test.dart: Fsrs5Engine reference tests (FR-FSRS-01..07, NFR-14) DEF-003 same-day Review updates stability via short-term formula & validates weights
+00:00 +5: E:/Flashcard Quiz App/mobile/test/unit/google_drive_backup_service_test.dart: signIn returns profile on success and wraps ApiException 10 cleanly
+00:00 +6: E:/Flashcard Quiz App/mobile/test/unit/google_drive_backup_service_test.dart: uploadBackup requires signed-in Google account
+00:01 +7: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: BR-01 rejects blank or whitespace-only question/answer
+00:01 +8: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: BR-05 deleting a deck moves cards to Uncategorized without deleting them
+00:01 +9: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: Arabic and English search + outbox persistence (FR-SEARCH-01, FR-SYNC-02)
+00:01 +10: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: Review recording updates FSRS state, appends log, and feeds stats
+00:01 +11: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: MediaStorageService validates MIME types and size limits (FR-MEDIA-04)
+00:01 +12: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: Backup export/import ZIP + rejects path traversal and corrupt JSON
+00:01 +13: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: DEF-004 SHA-256 verification, skip orphan prevention, overwrite replacement, and deleted deck remap
+00:02 +14: E:/Flashcard Quiz App/mobile/test/unit/repositories_and_backup_test.dart: DEF-005 watchFlashcards reacts to deck rename and FSRS review updates
+00:02 +15: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: CodeAlpha study flow: Show Answer, Previous/Next bounds, hide on move
+00:02 +16: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: CodeAlpha study flow: Show Answer, Previous/Next bounds, hide on move
+00:02 +17: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: CodeAlpha study flow: Show Answer, Previous/Next bounds, hide on move
+00:02 +18: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: CodeAlpha study flow: Show Answer, Previous/Next bounds, hide on move
+00:03 +19: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Arabic RTL and English LTR switch preserves card content (BR-13, NFR-11)
+00:03 +20: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Arabic RTL and English LTR switch preserves card content (BR-13, NFR-11)
+00:04 +21: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Arabic RTL and English LTR switch preserves card content (BR-13, NFR-11)
+00:04 +22: E:/Flashcard Quiz App/mobile/test/widget/motion_components_test.dart: HoldToDeleteButton recoils on early release and confirms on full hold
+00:04 +23: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Add Card validation prevents empty trimmed fields (BR-01)
+00:04 +24: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Add Card validation prevents empty trimmed fields (BR-01)
+00:04 +25: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Add Card validation prevents empty trimmed fields (BR-01)
+00:04 +26: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Add Card validation prevents empty trimmed fields (BR-01)
+00:04 +27: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: Add Card validation prevents empty trimmed fields (BR-01)
+00:04 +28: E:/Flashcard Quiz App/mobile/test/widget/motion_components_test.dart: FND-007: MetaballShaderBanner avoids BackdropFilter saveLayer overhead while preserving OpticalGlassSurface API
+00:04 +29: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: DEF-002 FSRS re-queued Again card uses updated state on Good
+00:05 +30: E:/Flashcard Quiz App/mobile/test/widget/app_widget_test.dart: FND-001: fsrsDue hides disabled Previous/Next before Show Answer while linear preserves navigation
+00:06 +31: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: StatisticsTab renders Skeleton -> Error+Retry -> Data transition cleanly
+00:07 +32: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: DecksTab displays created decks and deletes cleanly via HoldToDeleteButton
+00:08 +33: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: DeckDetailScreen shows DeckDetailSkeleton initially and handles missing media gracefully
+00:08 +34: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: StudySessionScreen shows StudySessionSkeleton initially and completes after deleting last reviewed card
+00:08 +35: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: SettingsTab SlideToConfirm clears all local SQLite data cleanly
+00:09 +36: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: SettingsTab SlideToConfirm incomplete drag and cancel preserve local SQLite data
+00:09 +37: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: DecksTab create, cancel, and edit dialog manages controllers cleanly without duplicate saves
+00:10 +38: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: FND-002: StudyHomeTab hides misleading Pending Sync badges on cards
+00:10 +39: E:/Flashcard Quiz App/mobile/test/widget/regression_coverage_test.dart: FND-006: StatisticsTab renders 0 baseline tick cleanly inside narrow LTR and RTL bounds
+00:11 +40: E:/Flashcard Quiz App/mobile/test/widget/ui_skeleton_and_theme_test.dart: Dark and Light SkeletonTheme tokens use calibrated neutrals
+00:11 +41: E:/Flashcard Quiz App/mobile/test/widget/ui_skeleton_and_theme_test.dart: StudyHome, Decks, and Statistics render screen-specific Skeletons while loading
+00:12 +42: E:/Flashcard Quiz App/mobile/test/widget/ui_skeleton_and_theme_test.dart: Dark Mode switch in Settings updates active ThemeMode and persists preference
+00:13 +43: E:/Flashcard Quiz App/mobile/test/widget/ui_skeleton_and_theme_test.dart: StudyHome search controller clears cleanly and Edit/Delete card works in UI
+00:14 +44: E:/Flashcard Quiz App/mobile/test/widget/ui_skeleton_and_theme_test.dart: Linear StudySession Hide Answer toggle and Form PopScope discard guard
+00:14 +45: All tests passed!

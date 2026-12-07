@@ -1,0 +1,10 @@
+# SHA-256 Checksums
+
+## Production Release Artifacts
+- `app-release.aab`: NOT GENERATED — `BLOCKED — RELEASE KEY REQUIRED` (missing production keystore / `mobile/android/key.properties`)
+- `app-release.apk`: NOT GENERATED — `BLOCKED — RELEASE KEY REQUIRED` (missing production keystore / `mobile/android/key.properties`)
+
+## Reference Verification Build Only (Debug Signed — NOT For Play Store Production)
+`763B1FD21C4BE429CC3027AC55203EF3B47DFFEB372CFB5773C5CF64ED3A043C  ../../mobile/build/app/outputs/flutter-apk/app-debug.apk`
+# Debug Signer SHA-1: 1A:C7:52:C5:AA:35:46:5A:B8:7A:C7:2C:A4:14:36:CA:6D:DB:F9:6A
+# Debug Signer SHA-256: A0:57:51:D5:FB:D1:A1:98:AE:80:1D:44:41:E5:94:13:54:9C:A6:BC:8A:B2:66:EC:52:02:C9:46:E4:B2:26:1D

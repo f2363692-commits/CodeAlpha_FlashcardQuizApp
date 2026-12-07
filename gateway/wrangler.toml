@@ -1,0 +1,26 @@
+name = "flashcard-ai-gateway-staging"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+ENVIRONMENT = "production"
+GATEWAY_MODE = "FREE_ONLY_MODE"
+ATTESTATION_MODE = "DIRECT_APK"
+ANDROID_PACKAGE_NAME = "com.flashcardquiz.flashcard_quiz_app"
+JWT_TTL_SECONDS = "900"
+DAILY_REQUEST_LIMIT = "200"
+DAILY_TOKEN_LIMIT = "250000"
+MINUTE_REQUEST_LIMIT = "20"
+ALLOW_SOFTWARE_KEYSTORE_IN_STAGING = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flashcard_ai_gateway_db"
+database_id = "e0f6ad0e-22cb-4c43-a74f-5d2840e2589c"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "09d42a196a354eb38b15c6725699eaa4"
