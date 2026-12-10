@@ -262,12 +262,16 @@ class LocalVectorStoreService {
       );
     }
 
-    final chunks = await (_db.select(_db.documentChunks)
+    final allChunks = await (_db.select(_db.documentChunks)
           ..where((c) => c.documentId.equals(documentId))
           ..orderBy([(c) => OrderingTerm.asc(c.chunkIndex)]))
         .get();
+    final chunks =
+        allChunks.where((c) => c.extractionConfidence >= 0.45).toList();
     if (chunks.isEmpty) {
-      throw StateError('Document "$documentId" has no chunks to embed.');
+      throw StateError(
+        'Document "$documentId" has no healthy readable chunks to embed.',
+      );
     }
 
     final res = await gateway.embedTexts(

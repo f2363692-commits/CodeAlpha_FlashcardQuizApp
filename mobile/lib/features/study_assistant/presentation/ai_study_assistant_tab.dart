@@ -8,6 +8,8 @@ import '../../ai_chat/data/ai_chat_repository.dart';
 import '../../ai_chat/presentation/widgets/rich_markdown_message.dart';
 import '../../knowledge_base/presentation/document_import_actions.dart';
 import '../../privacy/data/privacy_consent_service.dart';
+import '../../professor/domain/professor_models.dart';
+import '../../professor/presentation/professor_mode_controls.dart';
 import '../../rag/data/hybrid_rag_engine.dart';
 import '../../rag/data/offline_study_responder.dart';
 
@@ -35,8 +37,12 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
   List<ChatConversationRecord> _sessions = const <ChatConversationRecord>[];
   List<Document> _sessionDocs = const <Document>[];
   List<ChatMessageRecord> _messages = const <ChatMessageRecord>[];
+  ProfessorSessionConfig _professorConfig = const ProfessorSessionConfig();
+  ProfessorLearningMemory _learningMemory = const ProfessorLearningMemory();
+  ProfessorDocumentProfile _profile = const ProfessorDocumentProfile.empty();
   bool _initializing = true;
   bool _loading = false;
+  bool _busySourceAction = false;
   String? _notice;
   String? _error;
 
@@ -75,66 +81,125 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
     List<ChatConversationRecord>? sessionsOverride,
   }) async {
     final chatRepo = ref.read(aiChatRepositoryProvider);
+    final profSvc = ref.read(professorModeServiceProvider);
     final sessions = sessionsOverride ??
         await chatRepo.listConversations(sessionType: 'study_assistant');
     final sessionId = _activeSessionId;
+    final activeConv = sessionId == null
+        ? null
+        : sessions.cast<ChatConversationRecord?>().firstWhere(
+              (s) => s?.id == sessionId,
+              orElse: () => null,
+            );
     final docs = sessionId == null
         ? const <Document>[]
         : await chatRepo.listConversationDocuments(sessionId);
     final msgs = sessionId == null
         ? const <ChatMessageRecord>[]
         : await chatRepo.getMessages(sessionId);
+    final profile = await profSvc.buildScopedProfile(
+      docs.map((d) => d.id).toSet(),
+    );
     if (!mounted) return;
     setState(() {
       _sessions = sessions;
       _sessionDocs = docs;
       _messages = msgs;
+      _professorConfig =
+          activeConv?.professorConfig ?? const ProfessorSessionConfig();
+      _learningMemory =
+          activeConv?.learningMemory ?? const ProfessorLearningMemory();
+      _profile = profile;
       _initializing = false;
     });
   }
 
-  Future<void> _createNewSession() async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final chatRepo = ref.read(aiChatRepositoryProvider);
-    final id = await chatRepo.createConversation(
-      title: isAr
-          ? 'جلسة دراسة #${_sessions.length + 1}'
-          : 'Study Session #${_sessions.length + 1}',
-      selectedDocumentIds: const <String>[],
-      sessionType: 'study_assistant',
+  Future<void> _updateProfessorConfig(ProfessorSessionConfig next) async {
+    final sessionId = _activeSessionId;
+    setState(() => _professorConfig = next);
+    if (sessionId != null) {
+      await ref
+          .read(aiChatRepositoryProvider)
+          .updateProfessorConfig(sessionId, next);
+    }
+  }
+
+  Future<void> _runProfessorQuickAction(
+    ProfessorQuickAction action,
+    String prompt,
+  ) async {
+    final nextStyle = switch (action) {
+      ProfessorQuickAction.explainMore => ProfessorExplanationStyle.detailed,
+      ProfessorQuickAction.simplify => ProfessorExplanationStyle.simplified,
+      ProfessorQuickAction.moreExample =>
+        ProfessorExplanationStyle.practicalExamples,
+      ProfessorQuickAction.compare => ProfessorExplanationStyle.compareConcepts,
+      ProfessorQuickAction.stepByStep => ProfessorExplanationStyle.stepByStep,
+    };
+    await _updateProfessorConfig(
+      _professorConfig.copyWith(enabled: true, explanationStyle: nextStyle),
     );
-    _activeSessionId = id;
-    _notice = null;
-    _error = null;
-    await _loadActiveSession();
+    await _submit(prompt);
+  }
+
+  Future<void> _createNewSession() async {
+    if (_busySourceAction) return;
+    setState(() => _busySourceAction = true);
+    try {
+      final isAr = Localizations.localeOf(context).languageCode == 'ar';
+      final chatRepo = ref.read(aiChatRepositoryProvider);
+      final id = await chatRepo.createConversation(
+        title: isAr
+            ? 'جلسة دراسة #${_sessions.length + 1}'
+            : 'Study Session #${_sessions.length + 1}',
+        selectedDocumentIds: const <String>[],
+        sessionType: 'study_assistant',
+      );
+      _activeSessionId = id;
+      _notice = null;
+      _error = null;
+      await _loadActiveSession();
+    } finally {
+      if (mounted) setState(() => _busySourceAction = false);
+    }
   }
 
   Future<void> _importFile() async {
     final sessionId = _activeSessionId;
-    if (sessionId == null) return;
-    final docId = await DocumentImportActions.pickAndImportFile(context, ref);
-    if (docId != null) {
-      await ref.read(aiChatRepositoryProvider).attachDocument(
-            sessionId,
-            docId,
-            linkSource: 'uploaded',
-          );
-      await _loadActiveSession();
+    if (sessionId == null || _busySourceAction) return;
+    setState(() => _busySourceAction = true);
+    try {
+      final docId = await DocumentImportActions.pickAndImportFile(context, ref);
+      if (docId != null) {
+        await ref.read(aiChatRepositoryProvider).attachDocument(
+              sessionId,
+              docId,
+              linkSource: 'uploaded',
+            );
+        await _loadActiveSession();
+      }
+    } finally {
+      if (mounted) setState(() => _busySourceAction = false);
     }
   }
 
   Future<void> _pasteNotes() async {
     final sessionId = _activeSessionId;
-    if (sessionId == null) return;
-    final docId =
-        await DocumentImportActions.showPasteNotesDialog(context, ref);
-    if (docId != null) {
-      await ref.read(aiChatRepositoryProvider).attachDocument(
-            sessionId,
-            docId,
-            linkSource: 'uploaded',
-          );
-      await _loadActiveSession();
+    if (sessionId == null || _busySourceAction) return;
+    setState(() => _busySourceAction = true);
+    try {
+      final docId =
+          await DocumentImportActions.showPasteNotesDialog(context, ref);
+      if (docId != null) {
+        await ref.read(aiChatRepositoryProvider).attachDocument(
+              sessionId,
+              docId,
+              linkSource: 'uploaded',
+            );
+        await _loadActiveSession();
+      }
+    } finally {
+      if (mounted) setState(() => _busySourceAction = false);
     }
   }
 
@@ -142,52 +207,70 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
   /// study session only.
   Future<void> _shareExistingDoc() async {
     final sessionId = _activeSessionId;
-    if (sessionId == null) return;
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final libraryDocs =
-        await ref.read(documentKnowledgeRepositoryProvider).listActiveDocuments();
-    final attachedIds = _sessionDocs.map((d) => d.id).toSet();
-    final available =
-        libraryDocs.where((d) => !attachedIds.contains(d.id)).toList();
-    if (!mounted) return;
-    if (available.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isAr
-                ? 'لا توجد مستندات إضافية غير مرتبطة في المكتبة.'
-                : 'No additional unlinked documents in your library.',
+    if (sessionId == null || _busySourceAction) return;
+    setState(() => _busySourceAction = true);
+    try {
+      final isAr = Localizations.localeOf(context).languageCode == 'ar';
+      final libraryDocs =
+          await ref.read(documentKnowledgeRepositoryProvider).listActiveDocuments();
+      final attachedIds = _sessionDocs.map((d) => d.id).toSet();
+      final available =
+          libraryDocs.where((d) => !attachedIds.contains(d.id)).toList();
+      if (!mounted) return;
+      if (available.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'لا توجد مستندات إضافية غير مرتبطة في المكتبة.'
+                  : 'No additional unlinked documents in your library.',
+            ),
+          ),
+        );
+        return;
+      }
+      final picked = await showModalBottomSheet<Document>(
+        context: context,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: available.length,
+            itemBuilder: (_, i) {
+              final d = available[i];
+              return ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  '${d.fileExt.toUpperCase()} • ${DocumentImportActions.localizedExtractionStatus(d.extractionStatus, isAr)}',
+                ),
+                onTap: () => Navigator.of(ctx).pop(d),
+              );
+            },
           ),
         ),
       );
-      return;
-    }
-    final picked = await showModalBottomSheet<Document>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: available.length,
-          itemBuilder: (_, i) {
-            final d = available[i];
-            return ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text('${d.fileExt.toUpperCase()} • ${d.extractionStatus}'),
-              onTap: () => Navigator.of(ctx).pop(d),
+      if (picked != null) {
+        await ref.read(aiChatRepositoryProvider).attachDocument(
+              sessionId,
+              picked.id,
+              linkSource: 'explicit_share',
             );
-          },
-        ),
-      ),
-    );
-    if (picked != null) {
-      await ref.read(aiChatRepositoryProvider).attachDocument(
-            sessionId,
-            picked.id,
-            linkSource: 'explicit_share',
+        if (mounted &&
+            DocumentImportActions.isPdfNeedingOcr(
+              picked.fileExt,
+              picked.extractionStatus,
+            )) {
+          await DocumentImportActions.recoverPendingPdfOcrForDocuments(
+            context: context,
+            ref: ref,
+            documentIds: <String>[picked.id],
           );
-      await _loadActiveSession();
+        }
+        await _loadActiveSession();
+      }
+    } finally {
+      if (mounted) setState(() => _busySourceAction = false);
     }
   }
 
@@ -286,7 +369,49 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
         }
       }
 
+      if (mounted && docIds.isNotEmpty) {
+        final recovered =
+            await DocumentImportActions.recoverPendingPdfOcrForDocuments(
+          context: context,
+          ref: ref,
+          documentIds: docIds,
+        );
+        if (recovered && mounted) {
+          await _loadActiveSession();
+        }
+      }
+
       final svc = ref.read(aiStudyAssistantServiceProvider);
+      if (_professorConfig.enabled) {
+        final historyPayload = _messages
+            .where((m) => m.role == 'user' || m.role == 'assistant')
+            .map((m) => <String, String>{'role': m.role, 'content': m.content})
+            .toList();
+        final profRes = await svc.askProfessorSession(
+          query: text,
+          documentIds: docIds,
+          config: _professorConfig,
+          memory: _learningMemory,
+          conversationHistory: historyPayload,
+          isArabicUi: isAr,
+        );
+        await ref.read(aiChatRepositoryProvider).saveStudyTurn(
+              conversationId: sessionId,
+              userText: text,
+              response: profRes.response,
+              updatedMemory: profRes.updatedMemory,
+            );
+        if (mounted && profRes.usedOfflineFallback) {
+          setState(() {
+            _notice = isAr
+                ? 'وضع الأستاذ الأكاديمي المحلي (Offline) — مستند بدقة إلى مصادر هذه الجلسة فقط.'
+                : 'Offline Professor Mode — grounded strictly in this session’s sources.';
+          });
+        }
+        await _loadActiveSession();
+        return;
+      }
+
       final res = switch (_mode) {
         _AssistantMode.explain => await svc.explainTopic(
             topic: text,
@@ -334,6 +459,36 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
                 : 'Cloud AI gateway is currently unreachable. Attach a file or paste notes to this session for instant offline analysis.';
           });
         }
+        return;
+      }
+      if (_professorConfig.enabled) {
+        final profSvc = ref.read(professorModeServiceProvider);
+        final historyPayload = _messages
+            .where((m) => m.role == 'user' || m.role == 'assistant')
+            .map((m) => <String, String>{'role': m.role, 'content': m.content})
+            .toList();
+        final profRes = await profSvc.askProfessor(
+          query: text,
+          documentIds: docIds,
+          config: _professorConfig,
+          memory: _learningMemory,
+          conversationHistory: historyPayload,
+          isArabicUi: isAr,
+          offlineOnly: true,
+        );
+        await ref.read(aiChatRepositoryProvider).saveStudyTurn(
+              conversationId: sessionId,
+              userText: text,
+              response: profRes.response,
+              updatedMemory: profRes.updatedMemory,
+            );
+        if (!mounted) return;
+        setState(() {
+          _notice = isAr
+              ? 'وضع الأستاذ الأكاديمي المحلي (Offline NLP) — مستخرج من مصادر هذه الجلسة فقط.'
+              : 'Offline Professor Mode — grounded strictly in this session’s sources.';
+        });
+        await _loadActiveSession();
         return;
       }
       final rag = ref.read(hybridRagEngineProvider);
@@ -499,9 +654,51 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
                               )
                               .toList(),
                         ),
+                        if (ref.read(pdfPageRasterizerProvider).isAvailable &&
+                            _sessionDocs.any(
+                              (d) => DocumentImportActions.isPdfNeedingOcr(
+                                d.fileExt,
+                                d.extractionStatus,
+                              ),
+                            )) ...[
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _loading || _busySourceAction
+                                ? null
+                                : () async {
+                                    final ok = await DocumentImportActions
+                                        .recoverPendingPdfOcrForDocuments(
+                                      context: context,
+                                      ref: ref,
+                                      documentIds:
+                                          _sessionDocs.map((d) => d.id),
+                                    );
+                                    if (ok && mounted) {
+                                      await _loadActiveSession();
+                                    }
+                                  },
+                            icon: const Icon(
+                              Icons.document_scanner_outlined,
+                              size: 16,
+                            ),
+                            label: Text(
+                              isAr
+                                  ? 'تشغيل OCR للصفحات الممسوحة'
+                                  : 'Run OCR on Scanned PDF',
+                            ),
+                          ),
+                        ],
                       ],
                     ],
                   ),
+                ),
+                const SizedBox(height: 10),
+                ProfessorModeControlBar(
+                  config: _professorConfig,
+                  sourceCount: _sessionDocs.length,
+                  profile: _profile,
+                  memory: _learningMemory,
+                  onConfigChanged: _updateProfessorConfig,
                 ),
                 const SizedBox(height: 12),
                 // All 5 Study Modes preserved
@@ -608,33 +805,33 @@ class _AiStudyAssistantTabState extends ConsumerState<AiStudyAssistantTab> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (m.role == 'user')
-                            SelectableText(
-                              m.content,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            Directionality(
+                              textDirection:
+                                  RichMarkdownMessage.detectTextDirection(
+                                m.content,
+                                fallback: Directionality.of(context),
+                              ),
+                              child: SelectableText(
+                                m.content,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
                             )
                           else ...[
                             RichMarkdownMessage(markdown: m.content),
-                            if (m.citations.isNotEmpty) ...[
-                              const Divider(height: 18),
-                              Text(
-                                isAr ? 'المصادر الموثّقة:' : 'Verified Sources:',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(fontWeight: FontWeight.bold),
+                            ProfessorVerifiedCitationsBlock(
+                              citations: m.citations,
+                            ),
+                            if (_professorConfig.enabled &&
+                                m == _messages.last) ...[
+                              const SizedBox(height: 8),
+                              ProfessorQuickActionBar(
+                                topicHint: _learningMemory.currentTopic,
+                                disabled: _loading,
+                                onActionTap: _runProfessorQuickAction,
                               ),
-                              const SizedBox(height: 4),
-                              for (final c in m.citations)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Text(
-                                    '• ${c.documentTitle}: "${c.sourceQuote}"',
-                                    style: Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                ),
                             ],
                             Align(
                               alignment: AlignmentDirectional.centerEnd,

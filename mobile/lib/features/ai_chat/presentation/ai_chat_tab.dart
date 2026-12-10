@@ -17,6 +17,7 @@ class AiChatTab extends ConsumerStatefulWidget {
 
 class _AiChatTabState extends ConsumerState<AiChatTab> {
   int _refreshTick = 0;
+  bool _busyAction = false;
 
   Future<void> _openConversation(ChatConversationRecord conv) async {
     await Navigator.of(context).push(
@@ -29,18 +30,24 @@ class _AiChatTabState extends ConsumerState<AiChatTab> {
 
   /// Creates a brand-new conversation with ZERO attached documents.
   Future<void> _createChat() async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final chatRepo = ref.read(aiChatRepositoryProvider);
-    final id = await chatRepo.createConversation(
-      title: isAr ? 'محادثة جديدة' : 'New Chat',
-      selectedDocumentIds: const <String>[],
-      sessionType: 'chat',
-    );
-    if (!mounted) return;
-    final created = await chatRepo.getConversation(id);
-    setState(() => _refreshTick++);
-    if (created != null && mounted) {
-      await _openConversation(created);
+    if (_busyAction) return;
+    setState(() => _busyAction = true);
+    try {
+      final isAr = Localizations.localeOf(context).languageCode == 'ar';
+      final chatRepo = ref.read(aiChatRepositoryProvider);
+      final id = await chatRepo.createConversation(
+        title: isAr ? 'محادثة جديدة' : 'New Chat',
+        selectedDocumentIds: const <String>[],
+        sessionType: 'chat',
+      );
+      if (!mounted) return;
+      final created = await chatRepo.getConversation(id);
+      setState(() => _refreshTick++);
+      if (created != null && mounted) {
+        await _openConversation(created);
+      }
+    } finally {
+      if (mounted) setState(() => _busyAction = false);
     }
   }
 
@@ -119,7 +126,7 @@ class _AiChatTabState extends ConsumerState<AiChatTab> {
         title: Text(isAr ? 'المحادثة الذكية' : 'AI Chat'),
         actions: [
           FilledButton.tonalIcon(
-            onPressed: _createChat,
+            onPressed: _busyAction ? null : _createChat,
             icon: const Icon(Icons.add_comment_outlined, size: 18),
             label: Text(isAr ? 'جديدة' : 'New'),
           ),

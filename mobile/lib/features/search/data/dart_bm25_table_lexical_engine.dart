@@ -43,6 +43,7 @@ class DartBm25TableLexicalEngine implements LexicalSearchEngine {
 
       final touchedTerms = <String>{};
       for (final chunk in chunks) {
+        if (chunk.extractionConfidence < 0.45) continue;
         final tokens = _tokenizer.tokenize(
           chunk.rawText,
           removeStopwords: false,

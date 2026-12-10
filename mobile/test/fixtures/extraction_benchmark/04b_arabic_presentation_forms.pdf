@@ -1,0 +1,20 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type0 /BaseFont /ArabicPresentationTest /Encoding /Identity-H >>
+endobj
+5 0 obj
+<< /Length 123 >>
+stream
+BT /F1 12 Tf 40 740 Td <FEFFFED7FEEEFE8DFECBFEAA0020FE8DFEDFFE92FEF4FE8EFEE7FE8EFE950020004100450053002D003200350036> Tj ET
+endstream
+endobj
+%%EOF

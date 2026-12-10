@@ -363,11 +363,13 @@ class SecureAiGatewayClient {
       includeConsentHeader: true,
     );
 
-    final res = await _http.post(
-      Uri.parse('$baseUrl$path'),
-      headers: headers,
-      body: bodyText,
-    );
+    final res = await _http
+        .post(
+          Uri.parse('$baseUrl$path'),
+          headers: headers,
+          body: bodyText,
+        )
+        .timeout(const Duration(seconds: 45));
     if (res.statusCode != 200) {
       throw _parseError(res, cid);
     }
@@ -431,11 +433,13 @@ class SecureAiGatewayClient {
       includeConsentHeader: true,
     );
 
-    final res = await _http.post(
-      Uri.parse('$baseUrl$path'),
-      headers: headers,
-      body: bodyText,
-    );
+    final res = await _http
+        .post(
+          Uri.parse('$baseUrl$path'),
+          headers: headers,
+          body: bodyText,
+        )
+        .timeout(const Duration(seconds: 45));
     if (res.statusCode != 200) {
       throw _parseError(res, cid);
     }
@@ -493,11 +497,13 @@ class SecureAiGatewayClient {
       includeConsentHeader: true,
     );
 
-    final res = await _http.post(
-      Uri.parse('$baseUrl$path'),
-      headers: headers,
-      body: bodyText,
-    );
+    final res = await _http
+        .post(
+          Uri.parse('$baseUrl$path'),
+          headers: headers,
+          body: bodyText,
+        )
+        .timeout(const Duration(seconds: 45));
     if (res.statusCode != 200) {
       throw _parseError(res, cid);
     }

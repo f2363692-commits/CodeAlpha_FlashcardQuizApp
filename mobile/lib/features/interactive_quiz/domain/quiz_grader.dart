@@ -29,15 +29,28 @@ class QuizGrader {
     'لا',
   };
 
-  GradedQuestionResult grade(QuizQuestionItem question, Object? userAnswer) {
-    final isCorrect = switch (question.questionType) {
-      QuizQuestionType.mcq => _gradeExactText(question.correctAnswer, userAnswer),
-      QuizQuestionType.trueFalse => _gradeTrueFalse(question.correctAnswer, userAnswer),
-      QuizQuestionType.fillBlank => _gradeFillBlank(question.correctAnswer, userAnswer),
-      QuizQuestionType.matching => _gradeMatching(question.correctAnswer, userAnswer),
-      QuizQuestionType.ordering => _gradeOrdering(question.correctAnswer, userAnswer),
-      QuizQuestionType.shortAnswer => _gradeShortAnswer(question.correctAnswer, userAnswer),
-    };
+  GradedQuestionResult grade(
+    QuizQuestionItem question,
+    Object? userAnswer, {
+    bool skipped = false,
+    int answeredAt = 0,
+    int timeSpentSeconds = 0,
+    String sourceTitle = '',
+  }) {
+    final isSkipped = skipped ||
+        userAnswer == null ||
+        (userAnswer is String && userAnswer.trim().isEmpty) ||
+        (userAnswer is Map && userAnswer.isEmpty);
+    final isCorrect = skipped
+        ? false
+        : switch (question.questionType) {
+            QuizQuestionType.mcq => _gradeExactText(question.correctAnswer, userAnswer),
+            QuizQuestionType.trueFalse => _gradeTrueFalse(question.correctAnswer, userAnswer),
+            QuizQuestionType.fillBlank => _gradeFillBlank(question.correctAnswer, userAnswer),
+            QuizQuestionType.matching => _gradeMatching(question.correctAnswer, userAnswer),
+            QuizQuestionType.ordering => _gradeOrdering(question.correctAnswer, userAnswer),
+            QuizQuestionType.shortAnswer => _gradeShortAnswer(question.correctAnswer, userAnswer),
+          };
 
     return GradedQuestionResult(
       questionId: question.id,
@@ -46,6 +59,13 @@ class QuizGrader {
       correctAnswer: question.correctAnswer,
       isCorrect: isCorrect,
       explanation: question.explanation,
+      earnedScore: isCorrect ? 1.0 : 0.0,
+      answeredAt: answeredAt,
+      timeSpentSeconds: timeSpentSeconds,
+      skipped: isSkipped && !isCorrect,
+      topic: question.topic,
+      sourceTitle: sourceTitle,
+      sourceLocatorJson: question.sourceLocatorJson,
     );
   }
 

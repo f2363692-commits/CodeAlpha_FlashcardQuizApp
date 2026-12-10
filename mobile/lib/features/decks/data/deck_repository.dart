@@ -12,6 +12,63 @@ class DeckRepository {
   final AppDatabase _db;
   final Uuid _uuid;
 
+  /// One-shot read of all active decks with real card & due counts.
+  Future<List<DeckItem>> listDecks() async {
+    final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final rows = await _db.customSelect(
+      '''
+      SELECT
+        d.id,
+        d.name,
+        d.description,
+        d.color_value,
+        d.created_at,
+        d.updated_at,
+        d.revision,
+        d.sync_status,
+        COUNT(f.id) AS card_count,
+        SUM(
+          CASE
+            WHEN f.id IS NOT NULL AND fs.state IS NOT NULL AND fs.due_at <= ?
+            THEN 1 ELSE 0
+          END
+        ) AS due_count
+      FROM decks d
+      LEFT JOIN flashcards f
+        ON f.deck_id = d.id AND f.deleted_at IS NULL
+      LEFT JOIN fsrs_states fs
+        ON fs.card_id = f.id
+      WHERE d.deleted_at IS NULL
+      GROUP BY d.id
+      ORDER BY d.updated_at DESC
+      ''',
+      variables: [Variable.withInt(nowMs)],
+    ).get();
+
+    return rows
+        .map(
+          (r) => DeckItem(
+            id: r.read<String>('id'),
+            name: r.read<String>('name'),
+            description: r.read<String>('description'),
+            colorValue: r.read<int>('color_value'),
+            cardCount: r.read<int>('card_count'),
+            dueCount: r.read<int?>('due_count') ?? 0,
+            createdAt: DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('created_at'),
+              isUtc: true,
+            ),
+            updatedAt: DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('updated_at'),
+              isUtc: true,
+            ),
+            revision: r.read<int>('revision'),
+            syncStatus: r.read<String>('sync_status'),
+          ),
+        )
+        .toList();
+  }
+
   /// Watches all active decks along with their real card counts and due counts
   /// computed against current UTC time on every emission (FR-DECK-06, DEF-005).
   Stream<List<DeckItem>> watchDecks() {

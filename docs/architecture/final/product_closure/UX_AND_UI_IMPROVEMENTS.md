@@ -1,0 +1,26 @@
+# UX and UI Improvements Report
+## Flashcard Quiz App — Final Product Closure
+
+**Date:** 2026-12-08  
+**Release Version:** `1.2.0+3` (`com.flashcardquiz.flashcard_quiz_app`)
+
+---
+
+## 1. Implemented UX & UI Fixes
+
+| Audit ID | Area / File | Improvement Implemented | Verification |
+|---|---|---|---|
+| **AUD-H1** | [ai_draft_review_screen.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_generator/presentation/ai_draft_review_screen.dart) | Localized all labels, tooltips, QA summary banner, snackbars, and `_EditDraftDialog` fields/buttons into Arabic (`ar`) while preserving exact English labels (`en`). Converted the card header action row to an `Expanded(Wrap(...))` + compact `IconButton` layout to prevent horizontal overflow on `320x640` screens. | Verified in `final_product_closure_test.dart` across `320x640` (Dark), `360x780`, and `412x915` in Arabic RTL with `tester.takeException() == null`. |
+| **AUD-H2** | [ai_generator_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_generator/presentation/ai_generator_tab.dart) | Replaced 1-tap immediate document deletion with `_confirmDeleteDocument` (`AlertDialog` confirmation) and disabled delete while `_generating` or `_busyImport` is active. | Verified in `final_product_closure_test.dart` (`cancel` preserves document; `confirm` deletes it). |
+| **AUD-H3** | [document_import_actions.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/knowledge_base/presentation/document_import_actions.dart), [ai_generator_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_generator/presentation/ai_generator_tab.dart), [ai_chat_conversation_screen.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_chat/presentation/ai_chat_conversation_screen.dart), [ai_study_assistant_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/study_assistant/presentation/ai_study_assistant_tab.dart) | Added shared `DocumentImportActions.localizedExtractionStatus` (`جاهز`/`Ready`, `مستخرج جزئيًا`/`Partial`, `يحتاج OCR`/`Needs OCR`, `جودة منخفضة`/`Low Quality`, `تعذر الاستخراج`/`Failed`) and `DocumentImportActions.isPdfNeedingOcr`. Surfaced persistent inline `"تشغيل OCR" / "Run OCR"` actions in `AiGeneratorTab` and `AiChatConversationScreen._previewSource` when `pdfPageRasterizerProvider.isAvailable` is true. | Verified on live `SM-S928B` (`R5CWC4KJJ2F`) showing `.PDF • مستخرج جزئيًا` + `تشغيل OCR` button, `.MP3 • جاهز`, and `.PDF • جاهز`. |
+| **AUD-H4** | [ai_generator_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_generator/presentation/ai_generator_tab.dart), [ai_chat_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_chat/presentation/ai_chat_tab.dart), [ai_study_assistant_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/study_assistant/presentation/ai_study_assistant_tab.dart), [interactive_quiz_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/interactive_quiz/presentation/interactive_quiz_tab.dart), [quiz_runner_screen.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/interactive_quiz/presentation/quiz_runner_screen.dart) | Added re-entrancy locks (`_busyImport`, `_busyAction`, `_busySourceAction`, `_creating`, `_submitting`) across import, paste, chat/session creation, library sharing, varied retake, and remediation creation. | Verified double-tap guard in `final_product_closure_test.dart` (`AiChatTab double-tap creates only one conversation`). |
+| **AUD-M1** | [quiz_runner_screen.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/interactive_quiz/presentation/quiz_runner_screen.dart) | Flushed pending `_textControllers` answers to `InteractiveQuizRepository.saveQuestionAnswer` inside `PopScope.onPopInvokedWithResult` before popping. | Verified in `final_product_closure_test.dart` (`QuizRunnerScreen flushes unsaved Fill-Blank text before popping back`). |
+| **AUD-M2** | [ai_generator_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/ai_generator/presentation/ai_generator_tab.dart) | Added `_formatCloudError` to present a concise, actionable bilingual cloud fallback message guiding users to `"توليد محلي" / "Offline"` without verbose multi-line stack traces. | Covered by analyzer and widget suite. |
+| **AUD-M3** | [interactive_quiz_tab.dart](file:///E:/Flashcard%20Quiz%20App/mobile/lib/features/interactive_quiz/presentation/interactive_quiz_tab.dart) | Appended localized quality labels (e.g., `(مستخرج جزئيًا)`, `(يحتاج OCR)`) to non-ready documents inside the Quiz document `FilterChip` selector. | Verified live on `SM-S928B` (`R5CWC4KJJ2F`) rendering `(مستخرج جزئيًا)` on partial PDFs in Quiz Setup. |
+
+---
+
+## 2. Multi-Viewport, Theme & BiDi Check Summary
+
+- **Automated Viewport Matrix:** `320x640` (Dark Mode, Arabic RTL), `360x780` (Light Mode, Arabic RTL), and `412x915` (Light Mode, Arabic RTL) verified in [final_product_closure_test.dart](file:///E:/Flashcard%20Quiz%20App/mobile/test/widget/final_product_closure_test.dart) and [professor_mode_ui_test.dart](file:///E:/Flashcard%20Quiz%20App/mobile/test/widget/professor_mode_ui_test.dart).
+- **Live Device Display Check:** Verified across all 5 primary navigation tabs on `Samsung Galaxy S24 Ultra` (`1440x3120`, Arabic RTL) with `ZERO_FLUTTER_OR_SQLITE_ERRORS` and zero layout exceptions.

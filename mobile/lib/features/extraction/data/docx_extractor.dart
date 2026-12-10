@@ -40,6 +40,10 @@ class DocxExtractor {
       throw const ExtractionException('Missing document body in DOCX file.');
     }
 
+    final styleHeadingLevels = _parseStylesHeadingLevels(
+      archive.files.where((f) => f.name == 'word/styles.xml').firstOrNull,
+    );
+
     final sections = <ExtractedSectionRecord>[];
     final chunks = <ExtractedChunkRecord>[];
     final reports = <UnitReportRecord>[];
@@ -50,7 +54,7 @@ class DocxExtractor {
     var sectionOrder = 0;
     var unitIdx = 0;
 
-    for (final child in body.childElements) {
+    for (final child in _collectBodyBlocks(body)) {
       final localName = child.name.local;
       if (localName == 'p') {
         final hasVisual = child
@@ -58,7 +62,7 @@ class DocxExtractor {
                 .isNotEmpty ||
             child.findAllElements('pict', namespaceUri: '*').isNotEmpty;
         final text = _extractParagraphText(child);
-        final headingLevel = _detectHeadingLevel(child);
+        final headingLevel = _detectHeadingLevel(child, styleHeadingLevels);
 
         if (text.trim().isEmpty && !hasVisual) {
           continue;
@@ -220,24 +224,114 @@ class DocxExtractor {
     );
   }
 
-  String _extractParagraphText(XmlElement pEl) {
-    final sb = StringBuffer();
-    for (final node in pEl.descendants) {
-      if (node is XmlElement) {
-        final local = node.name.local;
-        if (local == 't') {
-          sb.write(node.innerText);
-        } else if (local == 'tab') {
-          sb.write('\t');
-        } else if (local == 'br' || local == 'cr') {
-          sb.write('\n');
-        }
+  /// Unfolds OOXML block containers (`w:sdt` -> `w:sdtContent`) in reading order
+  /// so content controls never hide paragraphs, headings, or tables, while
+  /// skipping `<mc:Fallback>` branches.
+  Iterable<XmlElement> _collectBodyBlocks(XmlElement root) sync* {
+    for (final child in root.childElements) {
+      final local = child.name.local;
+      if (local == 'Fallback') continue;
+      if (local == 'p' || local == 'tbl') {
+        yield child;
+      } else if (local == 'sdt' || local == 'sdtContent' || local == 'AlternateContent' || local == 'Choice') {
+        yield* _collectBodyBlocks(child);
       }
     }
+  }
+
+  /// Parses `word/styles.xml` so localized Word heading styles (e.g. Arabic
+  /// "العنوان 1", French "Titre 1", or custom styles with `outlineLvl`/`basedOn`)
+  /// are recognized reliably alongside `Heading1..6`.
+  Map<String, int> _parseStylesHeadingLevels(ArchiveFile? stylesFile) {
+    if (stylesFile == null) return const <String, int>{};
+    try {
+      final doc =
+          XmlDocument.parse(utf8.decode(stylesFile.content as List<int>));
+      final direct = <String, int>{};
+      final basedOn = <String, String>{};
+      for (final style in doc.findAllElements('style', namespaceUri: '*')) {
+        final styleId = style.getAttribute('styleId', namespaceUri: '*') ??
+            style.getAttribute('w:styleId');
+        if (styleId == null || styleId.isEmpty) continue;
+
+        final pPr = style.getElement('pPr', namespaceUri: '*');
+        final outline = pPr?.getElement('outlineLvl', namespaceUri: '*');
+        if (outline != null) {
+          final val = int.tryParse(
+            outline.getAttribute('val', namespaceUri: '*') ??
+                outline.getAttribute('w:val') ??
+                '',
+          );
+          if (val != null && val >= 0 && val <= 5) {
+            direct[styleId] = val + 1;
+          }
+        }
+
+        final nameEl = style.getElement('name', namespaceUri: '*');
+        final nameVal = nameEl?.getAttribute('val', namespaceUri: '*') ??
+            nameEl?.getAttribute('w:val') ??
+            '';
+        final headingMatch = RegExp(
+          r'^(?:heading|titre|überschrift|encabezado|عنوان|العنوان)\s*([1-6])$',
+          caseSensitive: false,
+        ).firstMatch(nameVal.trim());
+        if (headingMatch != null) {
+          direct.putIfAbsent(styleId, () => int.parse(headingMatch.group(1)!));
+        }
+
+        final baseEl = style.getElement('basedOn', namespaceUri: '*');
+        final baseVal = baseEl?.getAttribute('val', namespaceUri: '*') ??
+            baseEl?.getAttribute('w:val');
+        if (baseVal != null && baseVal.isNotEmpty) {
+          basedOn[styleId] = baseVal;
+        }
+      }
+
+      // Resolve one level of inheritance through `basedOn`
+      final resolved = Map<String, int>.from(direct);
+      for (final entry in basedOn.entries) {
+        if (!resolved.containsKey(entry.key) &&
+            resolved.containsKey(entry.value)) {
+          resolved[entry.key] = resolved[entry.value]!;
+        }
+      }
+      return resolved;
+    } catch (_) {
+      return const <String, int>{};
+    }
+  }
+
+  String _extractParagraphText(XmlElement pEl) {
+    final sb = StringBuffer();
+    void walk(XmlNode node) {
+      if (node is XmlElement) {
+        final local = node.name.local;
+        // Skip <mc:Fallback> so <mc:AlternateContent> never duplicates <mc:Choice>
+        if (local == 'Fallback') return;
+        if (local == 't') {
+          sb.write(node.innerText);
+          return;
+        } else if (local == 'tab') {
+          sb.write('\t');
+          return;
+        } else if (local == 'br' || local == 'cr') {
+          sb.write('\n');
+          return;
+        }
+      }
+      for (final child in node.children) {
+        walk(child);
+      }
+    }
+
+    walk(pEl);
     return sb.toString();
   }
 
-  int? _detectHeadingLevel(XmlElement pEl) {
+  int? _detectHeadingLevel(
+    XmlElement pEl,
+    Map<String, int> styleHeadingLevels,
+  ) {
     final pPr = pEl.getElement('pPr', namespaceUri: '*');
     if (pPr == null) return null;
 
@@ -255,10 +349,16 @@ class DocxExtractor {
 
     final pStyle = pPr.getElement('pStyle', namespaceUri: '*');
     if (pStyle != null) {
-      final val = pStyle.getAttribute('val', namespaceUri: '*') ??
-          pStyle.getAttribute('w:val') ??
-          '';
-      final match = RegExp(r'^[Hh]eading\s*([1-6])$').firstMatch(val);
+      final val = (pStyle.getAttribute('val', namespaceUri: '*') ??
+              pStyle.getAttribute('w:val') ??
+              '')
+          .trim();
+      final mapped = styleHeadingLevels[val];
+      if (mapped != null) return mapped;
+      final match = RegExp(
+        r'^(?:heading|titre|عنوان|العنوان)\s*([1-6])$',
+        caseSensitive: false,
+      ).firstMatch(val);
       if (match != null) {
         return int.parse(match.group(1)!);
       }

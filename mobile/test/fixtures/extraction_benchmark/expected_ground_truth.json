@@ -1,0 +1,150 @@
+{
+  "01_arabic_word.pdf": {
+    "kind": "pdf_arabic_word",
+    "expected_pages": 8,
+    "page_texts": [
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \nالبرمجيات متطلبات مواصفات وثيقة (SRS)\n \nFlashcard Quiz App\n \nالتنفيذ قبل واعتماد مراجعة  مسودة — 1.1 اإلصدار \nبيان \n القيمة \nالسياقCodeAlpha – App Development Internship / Task 1\n المستهدفة المنصةAndroid\n المستهدفة  الواجهة لغات)نهائيًا  اعتمادًا يحتاج نطاق قرار(  واإلنجليزية العربية\n الوثيقة حالة\nمسودة SRS القرارات جميع على نهائية  موافقة  ليست ؛\n اآلن حتى  المعتمد  التقني القرارSQLite + Drift  المحلي للتخزين\n الوثيقة تاريخ6 2026  ديسمبر\n \n1.  الوثيقة من الغرض \nمشروع متطلبات الوثيقة هذه تحدد Flashcard Quiz App، ملف من المنقولة الرسمية المتطلبات بين وتفصل CodeAlpha،   ،هندسيًا المشتقة والمتطلبات\nواالختبار والتنفيذ التصميم أساس وهي. اعتمادها بعد إال النطاق ضمن تصبح لا التي واالقتراحات.\n \n2. االستدالل وحدود المصدر \nمراجعته تمت الذي الرسمي المصدر: App Development Tasks & Instructions — CodeAlpha M1.pdf، مهمة تنص. الملف صفحتا \nFlashcard Quiz App زر مع  ،الخلف في  وإجابة األمامي الوجه في سؤال على بطاقة كل تحتوي أن على Show Answer، بواسطة والتنقل Next \nوPrevious، االستخدام وسهلة ونظيفة بسيطة الواجهة تكون وأن  ،وحذفها وتعديلها  البطاقات إضافة وإتاحة.\n \nمجموعات نظام أو ،بيانات قاعدة الرسمي المصدر يحدد ال Decks،  أي.  الحدود سلوك أو  ،الداكن الوضع أو  ،المزامنة أو  ،الدخول تسجيل أو  ،الواجهة  لغات أو\nعن صادرًا  شرطًا وليس  ،مقترح  أو مشتق قرار هو هنا األمور لهذه ذكر CodeAlpha.\n \n3.  المتطلبات تصنيف \n الوسم المعنى التعامل طريقة \nOFFICIALتكليف في صريح نص CodeAlpha\n المهمة إلكمال تنفيذه يجب\nDERIVEDالبيانات حماية أو متماسكة وظيفة لضمان مشتق متطلب\nضمن يعتمد SRS  المراجعة بعد\nPROPOSED\n منتج قرار أو اختياري تحسين المستخدم  موافقة قبل النطاق  يدخل ال\nTBD\n تُحسم  لم قيمة أو قرار التنفيذ أثناء افتراضها يمنع\n \n4.  والنطاق المنتج وصف \nتطبيق المنتج Android  القرار يعتمد.  البطاقات بين والتنقل اإلجابة إظهار ثم  السؤال وعرض البطاقات إدارة للمستخدم يتيح. إجابة/سؤال بطاقات باستخدام للدراسة\nباستخدام محلي تخزين على حاليًا المعتمد SQLite + Drift.\n \n4.1  النطاق داخل \n• وإجابة سؤالًا تتضمن بطاقة إنشاء.\n \n• المستخدم  بطلب اإلجابة وإظهار السؤال عرض.\n \n•  بواسطة البطاقات بين التنقل Next  وPrevious.\n \n• وحذفها وتعديلها البطاقات إضافة.\n \n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \n• االستخدام وسهلة ونظيفة بسيطة واجهة.\n \n• باستخدام للبطاقات دائم محلي حفظ SQLite + Drift (معتمد هندسي قرار).\n \n4.2 مبدئيًا النطاق خارج \n• الشخصية والحسابات الدخول تسجيل.\n \n•  السحابية والمزامنة  الخلفي  الخادم.\n \n• للبطاقات التلقائي والتوليد االصطناعي الذكاء.\n \n• المتقدمة واإلحصائيات المتباعد التكرار.\n \n• البطاقات داخل والصوت الصور.\n \n• المجموعات Decksقرارها اعتماد حتى مؤجلة  ؛.\n \n5.  والبيئة المستخدمون \nجهاز على ومراجعتها تعليمية بطاقات إنشاء يريد شخص: األساسي  المستخدم Android.  الوظائف لتنفيذ  إنترنت اتصال أو حساب وجود النظام يفترض ال\nإلصدار األدنى الحد. األساسية Android، زالت ما التفصيلية الوصول ومتطلبات  ،المستهدفة واألجهزة TBD.\n \n6.  الوظيفية المتطلبات \nID\n \n التصنيف المتطلب أولي قبول معيار \nFR-001\nOFFICIAL\n الوجه في سؤال  على بطاقة كل تحتوي\nالخلفي  الوجه في وإجابة األمامي.\n تظهر  منفصلين؛ بمدخلين بطاقة إنشاء\nسياقها في البطاقة فتح عند القيمتان.\nFR-002\nOFFICIAL\n األمامي  الوجه على  السؤال التطبيق يعرض\nللبطاقة.\n يظهر الدراسة وضع في بطاقة فتح عند\nالسؤال.\nFR-003\nOFFICIALالخلفي الوجه  على اإلجابة التطبيق يعرض.\n  طلب قبل تلقائيًا اإلجابة تُعرض ال\n المستخدم.\nFR-004\nOFFICIALزر التطبيق يوفر Show Answer \nاإلجابة إلظهار.\n دون الحالية البطاقة إجابة تظهر الضغط بعد\nالبطاقة تغيير.\nFR-005\nOFFICIAL\n التالية البطاقة  إلى التنقل التطبيق يوفر\nبواسطة Next.\n قاعدة  وفق التالية البطاقة إلى المستخدم ينقل\nالمعتمدة الحدود.\nFR-006\nOFFICIAL\n السابقة البطاقة  إلى التنقل التطبيق يوفر\nبواسطة Previous.\n وفق  السابقة البطاقة إلى المستخدم ينقل\nالمعتمدة الحدود قاعدة.\nFR-007\nOFFICIALبطاقات بإضافة للمستخدم يسمح.\n بطاقة  وحفظ واإلجابة السؤال إدخال يمكن\nجديدة.\nFR-008\nOFFICIALالبطاقات بتعديل للمستخدم يسمح.\n موجودة بطاقة  إجابة  أو  سؤال تعديل يمكن\nالتغيير وحفظ.\nFR-009\nOFFICIALالبطاقات  بحذف للمستخدم يسمح.تحديدها بعد  موجودة بطاقة حذف يمكن.\nFR-010\nDERIVEDالمحفوظة البطاقات قائمة يعرض.\n تحميل بعد للمستخدم المتاحة البطاقات تظهر\nالبيانات.\nFR-011\nDERIVED\n دائمة  بصورة محليًا البطاقات يحفظ.\n وإعادة التطبيق إغالق بعد البطاقة تبقى\nتشغيله.\nFR-012\nDERIVEDالبطاقة مدخالت من يتحقق.\n مكونة أو فارغة إجابة أو سؤال حفظ يرفض\nالقاعدة اعتماد  يلزم فقط؛ مسافات من.\nFR-013\nDERIVED\n الحذف قبل تأكيدًا يطلب.\n اعتماد يلزم اإللغاء؛ خيار مع تأكيدًا يعرض\n الحذف تجربة.\nFR-014\nDERIVEDالحفظ قبل التعديل إلغاء يدعم.\n نموذج إلغاء عند  المخزنة البيانات تتغير ال\nالتعديل.\nFR-015\nDERIVEDتغييرات يعكس CRUD  الواجهة في.\n وال  ،العملية  نجاح بعد القائمة تتحدث\n فشلت إذا نجاحًا تعرض.\nFR-016\nDERIVEDبطاقات وجود عدم حالة يعالج.يعرض Empty State  إجراء  مع\nوالتصميم النص تفاصيل مناسب؛ TBD.\nFR-017\nDERIVEDالحالية الدراسة بطاقة  حالة يدير.\n  كانت إذا وما  الحالية البطاقة التطبيق يعرف\nظاهرة اإلجابة.\n \n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \n7.  الحدّية والحاالت العمل قواعد \nID\n \n القاعدة \n الحالة \nBR-001\n إزالة بعد فارغًا اإلجابة  أو  السؤال كان  إذا  بطاقة تُحفظ ال\nالمسافات (trim).\nDERIVED – اعتمادًا يحتاج\nBR-002اختيار عند إال التعديالت تُحفظ ال Saveويؤدي ؛ \nCancel المحفوظة  غير التغييرات إسقاط إلى.\nDERIVED – اعتمادًا يحتاج\nBR-003\n البطاقة إبقاء  إلى الحذف تأكيد إلغاء يؤدي.\nDERIVED – اعتمادًا يحتاج\nBR-004\n إال اإلجابة تظهر ولا ،السؤال  وضع في الجديدة البطاقة تبدأ\nبعد Show Answer.\n يعتمد الوظيفة؛ تدفق من مباشر استنتاج\nBR-005\n  وضع في عرضها يُعاد  ،أخرى بطاقة إلى االنتقال عند\nالسؤال.\nPROPOSED –  اعتمادًا يحتاج\nBR-006سلوك Next و بطاقة آخر عندPrevious  بطاقة أول عند\n المصدر في محدد غير.\nTBD –   وعدم الحد عند  الزر تعطيل:  به موصى خيار\n االلتفاف\nBR-007محدد  غير الدراسة أثناء الحالية البطاقة حذف سلوك.\nTBD – التنفيذ قبل تحديده  يجب\nBR-008\n  يجب بطاقات وجود عدم أو واحدة بطاقة  وجود سلوك\nالتصميم في تحديده.\nTBD\n \n8.  الوظيفية غير المتطلبات \nتكليف يحدد  لم. اختبارات إلى للتحويل  قابلة هندسية  مقترحات أدناه  الوظيفية غير المتطلبات CodeAlpha إصدار أو البيانات حجم أو االستجابة لزمن أرقامًا \nAndroid تثبيتها قبل االختبار أجهزة على واقعيتها من التحقق ويجب  ،رسمية متطلبات ليست المقترحة الرقمية  األهداف فإن لذلك  ؛.\n \nID\n \n الفئة المتطلب \n مالحظة/  التحقق طريقة \nNFR-001\nUsabilityاالستخدام وسهلة ونظيفة بسيطة واجهة.\n الشاشات تراجع النوعي؛  الرسمي المتطلب\nاألساسية االستخدام سيناريوهات وفق.\nNFR-002\nPerformance\n دون وحذف وتعديل وإضافة عرض عمليات\n للواجهة ملحوظ تجمد.\n أولي  نموذج قياس بعد زمني هدف يُحدد\nعليه؛ متفق بيانات  وحجم TBD.\nNFR-003\nReliability\n اإلغالق عند المحفوظة البطاقات فقدان عدم\nالتشغيل وإعادة الطبيعي.\n إغالق ،بطاقة إضافة: تكاملي اختبار\nوجودها من  والتحقق  ،فتحه إعادة ،التطبيق.\nNFR-004\nData Integrity\n نجاح تأكيد قبل العملية نجاح إظهار عدم\nالتخزين.\n البيانات قاعدة/ المستودع  فشل اختبار\nخطأ حالة ظهور من والتحقق.\nNFR-005\nMaintainability\n قاعدة إلى الوصول عن الواجهة فصل\nواستخدام البيانات Repository.\nأن  تؤكد معمارية مراجعة Widgets  ال\nتنفذ SQL مباشرة.\nNFR-006\nTestability\n والواجهات األعمال منطق اختبار إمكانية\nوالتدفقات.\n وجود Unit  وWidget  تكامل واختبارات\nالحرجة للسيناريوهات.\nNFR-007\nCompatibilityأجهزة دعم Android   وأحجام المستهدفة\nالمختلفة  الشاشات.\nتحديد minSdk  قبل المرجعية واألجهزة\nالتنفيذ؛ TBD.\nNFR-008\nLocalization\n العربية دعم  يجب ،الواجهتان اعتُمدت إذا\nواالتجاهين واإلنجليزية RTL/LTR.\n والنصوص للغتين واجهة اختبارات\nالنهائي اللغات  قرار المختلطة؛ TBD.\nNFR-009\nAccessibility\n لمس  وحجم وتباين  لألزرار مفهومة تسميات\nمناسب.\n يدوية؛ واختبارات الوصول إمكانية مراجعة\nالقياس معايير TBD.\nNFR-010\nSecurity & Privacy\n وعدم الزمة  غير صالحيات طلب عدم\n خارجية خدمة إلى البطاقات محتوى إرسال.\n وحركة واالعتماديات الصالحيات مراجعة\n الشبكة.\nNFR-011\nStorage\n باستخدام محلي تخزين SQLite + Drift.\n بالشبكة اتصالًا  يتطلب ال  معتمد؛ تقني قرار\n األساسية للوظائف.\nNFR-012\nUsability – Error Feedback\n كشف دون  للفهم وقابلة واضحة خطأ رسائل\nللمستخدم تقنية تفاصيل.\n والتحميل الحفظ فشل حاالت اختبار\nوالتحقق.\n \n9.  البيانات متطلبات \n العنصر \n المقترح \n الحالة \nFlashcard ID\n بطاقة لكل ثابت  فريد معرف المعرف نوع تصميميًا؛ مطلوب TBD\nQuestion\n السؤال نصOFFICIAL\nAnswerاإلجابة نصOFFICIAL\nCreated At\n اإلنشاء وقتPROPOSED\nUpdated Atتعديل  آخر وقتPROPOSED\n العرض ترتيب مخصص ترتيب أو اإلنشاء تاريخ  حسبTBD\n اإللزامية الحقولQuestion وAnswerاعتمادًا تحتاج  التحقق قاعدة البطاقة؛ تعريف من مستنتج\n \n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \nمخطط كتابة قبل الحذف وقيود  ،المعرفات وإستراتيجية  ،والفهارس ،الترتيب وسياسة  ،الحقول  أنواع إقرار يجب. نهائيًا  بيانات قاعدة  جدول هذا يُعد ال Drift.\n \n10.  الواجهات متطلبات \nالواجهة \n المسؤولية \n الحالة \nHome / Cards List\n والحذف والتعديل اإلضافة  إلى والوصول البطاقات عرض\n الدراسة وبدء\nمبدئي تصميم\nStudyالسؤال عرض، Show Answer، Next، Previousمبدئي تصميم\nAdd Card\n وحفظهما واإلجابة السؤال إدخال\nمبدئي تصميم\nEdit Card\n التعديل إلغاء أو واإلجابة السؤال تعديل\nمبدئي تصميم\n \nمراجعة أثبتت إذا واحد نموذج في  والتعديل اإلضافة دمج يمكن. رسميًا شرطًا وليست تصميمي اقتراح هي شاشات أربع UX المستخدم إرباك دون أبسط ذلك أن.\n \n11.  واالفتراضات القيود \n•  المستهدفة المنصة Android الحالي المشروع نطاق وفق.\n \n• SQLite + Drift المعتمد  التخزين قرار هو.\n \n•  يوجد ال Backend  أو Firebase أو Authentication الحالي النطاق ضمن.\n \n• لتنفيذ  إنترنت اتصال وجود يفترض ال CRUD والدراسة.\n \n• نطاق في تثبيتًا ويحتاج ،المشروع تحليل في مبدئيًا معتمد توجه واإلنجليزية العربية دعم SRS.\n \n• Decks معتمد نطاق تغيير دون تُنفذ وال مؤجلة المتقدمة والميزات.\n \n12. واالختبار التحقق خطة \n االختبار مستوى النطاق أمثلة \nUnit\n والمستودعات والمتحكمات العمل قواعد\nالبطاقات ترتيب ،التنقل حدود ،المدخالت  من التحقق\nWidget\n الواجهة عناصر سلوكShow Answer،  الحدود  أزرار تعطيل ،التحقق رسائل\nIntegrationوالتخزين الكاملة التدفقات\nالتخزين فشل ،حذف ،تعديل ،تشغيل إعادة ثم إضافة\nManual / UXوالتوافق االستخدام سهولةRTL/LTR،  الداكن الوضع ،المفاتيح لوحة ،الشاشة أحجام\nاعتُمد إن\n \n13.  األولية التتبع مصفوفة \nالمجال المتطلبات التصميم مكون \n التحقق \n واإلجابة  والسؤال البطاقة متطلباتFR-001 إلى FR-003\nCard Model + Study UI\nUnit + Widget\nShow Answer\nFR-004\nStudy Controller + Study \nScreen\nWidget\nNext / Previous\nFR-005 إلى FR-006\nStudy Controller\nUnit + Widget\n بطاقة إضافةFR-007، FR-012\nForm + Repository + Drift\nUnit + Widget + Integration\nبطاقة تعديلFR-008، FR-014\nEdit Form + Repository\nUnit + Widget + Integration\n بطاقة حذفFR-009، FR-013\nDelete Flow + Repository\nUnit + Widget + Integration\n الدائم التخزينFR-011، NFR-003\nDrift Database\nIntegration\n االستخدام سهولةNFR-001\nUI/UX Specification\nUX Review\nالبيانات  سالمةNFR-004\nRepository + Error Handling\nUnit + Integration\n واالتجاه اللغةNFR-008\nLocalization + Layout\nWidget + Manual\n \n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \n14. إغالق قبل  المفتوحة القرارات SRS\n \nID\n \n القرار \n الحالة \nDEC-01\nDecks واحدة؟ بطاقات  قائمة أمTBD\nDEC-02سلوك Next/Previous  الحدود عندTBD\nDEC-03\n الدراسة أثناء الحالية البطاقة حذف سلوكTBD\nDEC-04تغييره وإمكانية  االفتراضي البطاقات ترتيبTBD\nDEC-05التشغيل إعادة بعد الدراسة  جلسة  موضع استعادةTBD\nDEC-06اعتماد Riverpod أو Provider/ChangeNotifier\nTBD\nDEC-07اعتماد GoRouter  تنقل أو Flutter األساسيTBD\nDEC-08التبديل ونطاق واإلنجليزية العربية اللغتين اعتمادTBD\nDEC-09\n الداكن  الوضع اعتمادTBD\nDEC-10إلصدار  األدنى  الحد Android  المرجعية واألجهزةTBD\nDEC-11احتياطي نسخ  أو  استيراد/تصديرTBD\nDEC-12\n واإللغاء والحذف التحقق قواعد اعتمادTBD\nDEC-13\n المرجعي البيانات وحجم الرقمية األداء أهداف اعتمادTBD\n \n15. الوثيقة إغالق معايير (SRS Exit Criteria)\n \n•  معناها تغيير أو حذف عدم من والتأكد الرسمية المتطلبات كل مراجعة.\n \n• مقترح أو  مشتق  متطلب كل استبعاد أو اعتماد.\n \n• الوظائف  سلوك أو النظام بنية على تؤثر التي المفتوحة القرارات إغالق.\n \n• معتمد متطلب لكل  للتحقق قابل قبول معيار إضافة.\n \n• األقل على واحد واختبار تصميم بمكون مرتبط متطلب كل أن من التأكد.\n \n• االختبار وإمكانية والغموض والتكرار للتعارض مراجعة إجراء.\n \n• البرمجة بدء قبل النهائي اإلصدار  على المستخدم موافقة على الحصول.\n \n16.  النسخ سجل \n اإلصدار التاريخ \n التغيير \n الحالة \n1.0\n6 2026  ديسمبر\nمسودة إعداد SRS  ملف إلى استنادًا \nCodeAlpha  والمناقشات والقرارات\n الحالية.\n نهائيًا معتمدة غير للمراجعة؛\n \n17.  المرجع \nCodeAlpha. App Development Tasks & Instructions — CodeAlpha M1.pdf. Task 1: Flashcard Quiz App، –1 الصفحتان\n2. الوثيقة داخل وتصنيفها مصدرها حسب فموسومة اإلضافية التفاصيل  أما  فقط؛ الرسمية للمتطلبات مصدرًا  الملف هذا اعتماد تم.\n \n \n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \n1.1 اإلصدار —  التخطيط وقرارات  المشروع نطاق تعديل \n استبعاد: المستخدم توجيه  على ً بناء صادر  التعديل هذا Firebase  تأجيلها  دون  الخطة في  المذكورة  األخرى العناصر  جميع  وإدراج ،فقط.\n \n  أو البحث أو المجموعات  أو المزامنة أو الخلفي  الخادم أو الدخول تسجيل تصف 1.0 اإلصدار في سابقة عبارة أي تعدّل القسم هذا أحكام:  اإلضافة  هذه أولوية\n  نطاق ضمن تصبح العناصر هذه جميع. مؤجلة أو مستبعدة بأنها الصوت أو الصور أو  االحتياطي النسخ أو الداكن الوضع أو المتباعد التكرار أو اإلحصائيات\n الخطة. Firebase مستبعد وحده.\n \n18.  النطاق تغيير قرار \n نطاق توسيع: القرار Flashcard Quiz App استخدام عدم مع ،اإلضافة هذه في المذكورة والقدرات  الوظائف جميع ليشمل Firebase النظام من جزء أي في.\n \n استبعاد: مهم Firebase استبعاد يعني ال Backend أو Authentication أو Cloud Sync.  في اختيارها يتم بديلة تقنيات باستخدام القدرات هذه  ستنفذ\nمزود يُعتمد لم. مستقل معماري قرار Backend بعد الخادم بيانات قاعدة أو.\n \n19.  الخطة في المطلوب  الكامل  النطاق \nالمجال \n المخطط المحتوى \n الحالة \n األساسية البطاقات إدارة ،المدخالت من التحقق  ،حذف ،تعديل  ،عرض ،إنشاء\n الخطأ حاالت ،التأكيد\nالنطاق ضمن\nالمجموعات Decks\n  نقل ،البطاقات إسناد  ،المجموعات وحذف وتعديل إنشاء\nمحددة مجموعة  دراسة  ،المجموعات بين البطاقة\nالنطاق ضمن\n والترتيب والتصفية  البحث ،المجموعة  حسب التصفية ،واإلجابة  السؤال في  البحث\n مناسبة  ترتيب خيارات\nالنطاق ضمن\n الدراسةShow Answer، Next/Previous،  ،البطاقة حالة\n والحذف الحدود مع  التعامل  ،الدراسة  جلسات\nالنطاق ضمن\nالمتباعد التكرار\nالتقييم مستويات ،المراجعة جدولة، due cards، \n لالختبار وقابلة موثقة  مراجعة خوارزمية\nالنطاق ضمن\n اإلحصائيات عبر األداء ،اليوم  مراجعات  ،الدراسة  تقدم ،البطاقات عدد\nمفيدة ملخصات  ،الزمن\nالنطاق ضمن\n والمصادقة الحسابات ،الجلسة  إدارة ،والخروج الدخول تسجيل ،حساب إنشاء\n آمنة آلية وفق  الحساب استعادة\nالنطاق ضمن\nالسحابية المزامنة انقطاع مع التعامل  ،األجهزة بين  الحساب بيانات مزامنة\n التعارضات وحل المحاولة إعادة ،االتصال\nالنطاق ضمن\nاتصال دون والعمل المحلي التخزين\nمحلية قاعدة SQLite + Drift،  المحلية الوظائف إتاحة\n الحقة  مزامنة ،اتصال دون\nالنطاق ضمن\n واالستعادة االحتياطي النسخ مرتبطة احتياطية نسخة أو/و ،البيانات واستيراد تصدير\nاستعادة آلية  مع بالحساب\nالنطاق ضمن\n والصوت  الصور وإدارتها الملفات تخزين ،بالبطاقة صوت  أو  صور إرفاق\nبالبطاقات وربطها\nالنطاق ضمن\n اللغات\nوإنجليزية عربية واجهة، RTL/LTR،  النصوص دعم\n المختلطة\nالنطاق ضمن\n المظهر المستخدم تفضيل حفظ  مع ،والداكن الفاتح  الوضع\nالنطاق ضمن\n الوصول وإمكانية التوافق تباين ،العناصر تسميات  ،النص تكبير  ،الشاشات أحجام\n مناسبة لمس  وأهداف\nالنطاق ضمن\n واألمان الخصوصية حماية ،النقل حماية  ،محدودة صالحيات  ،الجلسات حماية\n والملفات المحلية البيانات\nالنطاق ضمن\nFirebaseاستخدام عدم Firebase Authentication أو \nFirestore أو Realtime Database أو \nFirebase Storage أو Firebase Cloud \nFunctions\n صراحة مستبعد\n \n20.  النطاق توسيع آثار \n• فقط محليًا  تطبيقًا وليس  ،بالحساب مرتبطة/اختيارية ومزامنة حسابات  مع أولًا محليًا تطبيقًا المشروع أصبح.\n \n• SQLite + Drift استخدام ذلك يعني وال المحلي؛ للتخزين معتمدًا يبقى SQLite الخادم  على.\n \n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \n• تصميم يلزم Backend API تعارضات وحل ومزامنة آمنة ومصادقة خادمي  بيانات ومخزن.\n \n• االتصال عودة عند تُرسل  ثم  ،مزامنة/تغييرات قائمة في  تسجل  المحلية العمليات: اتصال دون العمل سياسة تعريف يلزم.\n \n• الحساب استعادة وآلية  ،والبيانات الحساب وحذف ،والملفات والمجموعات البطاقات ملكية تحديد يلزم.\n \n• المزامنة وحالة واإلحصائيات المراجعة وسجالت والمرفقات  والبطاقات  والمجموعات المستخدمين يشمل أوسع  بيانات نموذج تصميم يلزم.\n \n•  صريحة تعارضات سياسة وتحتاج  محلية؛  بيانات فقدان أو أحدث  تعديل فوق الكتابة  إلى المزامنة تؤدي أال يجب.\n \n• مستبعدة أو كمؤجلة أعاله الميزات تُصنف ال لكن ،متتابعة تنفيذ مراحل إلى الخطة  تقسيم يجب لذلك  واالختبار؛ التطوير مدة يزيد النطاق توسيع.\n \n21.  التوسيع عن الناتجة المفتوحة التقنية القرارات \nالمعرّف \n المطلوب القرار \n الحالة \nADR-013اختيار Backend عن بديل Firebase (مثل Laravel \nAPI أخرى  خدمة أو)\nاالختيار افتراض يتم ال — مفتوح\nADR-014\n االستضافة  ونموذج الخادم بيانات قاعدة مفتوح\nADR-015الحساب واستعادة الجلسات وإدارة  المصادقة آلية مفتوح\nADR-016\n اتصال دون والعمل المزامنة بروتوكول مفتوح\nADR-017األجهزة بين البطاقة تعديالت تعارض حل سياسة مفتوح\nADR-018\n الملفات وإدارة والصوت الصور تخزين مفتوح\nADR-019خوارزمية Spaced Repetition  التقييم  ومعايير مفتوح\nADR-020\n التقدم ومقاييس اإلحصائيات نموذج مفتوح\nADR-021\n والتصدير واالستيراد االحتياطي النسخ صيغة مفتوح\nADR-022\n المجموعة وحذف البطاقات  نقل وعمليات المجموعات نطاق مفتوح\nADR-023\n بها واالحتفاظ والبيانات الحساب حذف سياسة مفتوح\n \n22.  الموسع  النطاق بسبب إضافية وظيفية غير متطلبات \nالمعرّف \n الفئة المتطلب \nNFR-013\nOffline-first\n انقطاع عند محليًا متاحة األساسية الوظائف  تبقى أن يجب\nالحقًا التغييرات تُزامن وأن ،اإلنترنت.\nNFR-014\nSynchronization Integrity\n دون معلنة  سياسة  وفق ومعالجتها التعارضات كشف يجب\nالمستخدم تحديثات فقدان.\nNFR-015\nAuthentication Security\n  كلمات تخزين وعدم والجلسات االعتماد بيانات حماية يجب\nصريحة نصية  بصيغة المرور.\nNFR-016\nTransport Security\n مع االتصاالت حماية يجب Backend   نقل قناة باستخدام\n مشفرة.\nNFR-017\nAttachment Reliability\n  والصوت  الصور تنزيل أو رفع فشل مع التعامل يجب\nالمحاولة إعادة وإمكانية واضحة حالة وإظهار.\nNFR-018\nBackup Recoverability\n وإمكانية االحتياطية النسخة سالمة من التحقق يجب\nبإنشائها االكتفاء ال ،استعادتها.\nNFR-019\nScheduling Correctness\n  مع ومتسقة لالختبار  قابلة المراجعة مواعيد تكون أن يجب\nالمعتمدة المتباعد التكرار خوارزمية قواعد.\nNFR-020\nPrivacy\n ،منها والغرض ،وتُزامن تُجمع التي البيانات تحديد يجب\nوالبيانات الحساب حذف وسياسة.\n \n23. التنفيذ خطة تحديث \nالمرحلة المجال األساسية المخرجات \nP0\n القرارات وإغالق والمتطلبات النطاق تحليل\nقواعد تثبيت Decks  والمزامنة والمراجعة والبحث\n القبول ومعايير والوسائط والحسابات\nP1\n المستخدم  وتجربة المنتج تصميم  والوضع واللغات واألخطاء الفارغة  والحاالت الشاشات كل\n الوصول وإمكانية الداكن\nP2\n والمعمارية البيانات تصميمSQLite + Drift،  والخادمي  المحلي البيانات نموذج، \nRepository،  الحالة  إدارة، API\nP3\n األساسية  المحلية الوظائفCRUD، Decks،  الترتيب ،التصفية ،البحث ،الدراسة\nP4\n واإلحصائيات المتقدمة  الدراسةSpaced Repetition،   ،المراجعة سجل  ،الجلسات\n",
+      "Flashcard Quiz App — SRS v1.0 |  التنفيذ قبل مراجعة مسودة \nاإلحصائيات  لوحات\nP5و الحساباتBackendوواجهات والجلسات  والخروج والدخول التسجيل API\nP6اتصال دون  والعمل المزامنة ،المحاولة إعادة  ،التغييرات طوابير ،االتجاه ثنائية مزامنة\n التعارضات حل\nP7االحتياطي والنسخ الوسائط واالستيراد التصدير ،الملفات إدارة  ،والصوت  الصور\nواالستعادة\nP8والتوافق واألمان الجودة\nاختبارات Unit/Widget/Integration،  اختبارات\nاألمان ،األداء ،المزامنة، RTL/LTR،  الوصول\nP9\n والتسليم التجهيز\nبناء ،توثيق Android، قبول اختبار، GitHub،  فيديو\nومتطلبات  العرض CodeAlpha\n \nواختيار  العمل حجم تقدير بعد الزمني الجدول ويُحدد  ،الخطة  في داخلة جميعها. المشروع نطاق من  للميزات تأجيلًا وليست  ،واعتماديات تنفيذ ترتيب  أعاله المراحل \nBackend.\n \n24.  الحوكمة قاعدة \n المستخدم من جديدة صريحة موافقة دون مؤجلة ميزة إلى تحويله أو الموسع  النطاق من عنصر أي  باستبعاد يُسمح ال. Firebase  التوجيه بموجب وحده مستبعد\nتبقى المحسومة غير التقنية  االختيارات جميع. الحالي TBD التنفيذ أثناء لها قرار  اختراع يجوز ولا.\n \n25.  التغيير سجل \n اإلصدار \n التغيير \n األثر \n1.1استبعاد: المستخدم  توجيه على ً بناء النطاق توسيع \nFirebase  دون األخرى العناصر جميع وإدراج فقط\nتأجيل.\n العناصر هذه يضع سابق تصنيف أي على  ويعلو يعدل\nمؤجلة أو النطاق خارج.\n \n"
+    ],
+    "key_phrases": [
+      "متطلبات",
+      "النظام",
+      "FSRS",
+      "البطاقات"
+    ]
+  },
+  "02_english_real.pdf": {
+    "kind": "pdf_english",
+    "expected_pages": 2,
+    "page_texts": [
+      "www.codealpha.tech\n \nApp Development Tasks & Instructions — CodeAlpha \n \n📱 App Development — Internship Overview \nThis internship program provides real-world experience in mobile and web application development. \nCodeAlpha is a leading software development company committed to fostering innovation and excellence in \ntechnology. The internship equips students with hands-on experience in building user-friendly, scalable apps \nusing modern frameworks and tools. Interns will gain practical knowledge, receive expert mentorship and work in \na collaborative, project-based environment. \n \n🎁 Internship Perks \n●​ Internship Offer Letter \n●​ Completion Certificate (QR Verified) \n●​ Unique ID Certificate \n●​ Letter of Recommendation (based on performance) \n●​ Job Opportunities / Placement Support \n●​ Resume Building Support \n \n📌 Instructions for Interns \n1.​ Share your internship status on LinkedIn, tagging @CodeAlpha. \n2.​ Complete the assigned projects within the mentioned time frame. \n3.​ Upload your complete source code to GitHub in a repository named:​\n CodeAlpha_ProjectName \n4.​ Post a video explanation of your project on LinkedIn with GitHub repo link. \n5.​ Submit your completed task using the Submission Form. \n6.​ Complete any 3 or 2 out of the 4 tasks listed below (from your domain). \n \n📱 App Development Task List \n(Complete any 2 or 3 of the following tasks) \n \n✅ TASK 1: Flashcard Quiz App \nCreate a flashcard quiz app for studying. Users can: \n●​ Each flashcard will have a question on the front and answer on the back, with a \"Show Answer\" button. \n●​ Users can navigate between cards using \"Next\" and \"Previous\" buttons. \n●​ Users should be able to add, edit, and delete flashcards for customization. \n●​ The app should have a simple and clean user interface for easy usage. \n \n \n",
+      "www.codealpha.tech\n \n✅ TASK 2: Random Quote Generator \nDevelop an app that: \n●​ The app should display a random quote every time the user opens the app or clicks a button. \n●​ Include a \"New Quote\" button that shows a different quote on each click. \n●​ Each quote should display text and author name clearly. \n●​ The app must have a clean and minimal UI for better user experience. \n \n✅ TASK 3: Fitness Tracker App \nCreate a fitness tracking app: \n●​ The app should allow users to track daily fitness activities like steps, workouts, calories burned, etc. \n●​ Users can add or log their fitness data manually (e.g., workout time, exercise type, calories). \n●​ Include a dashboard or summary screen showing daily/weekly progress. \n●​ UI should be simple, clean, and user-friendly, with visual elements like graphs or progress bars. \n●​ Data can be stored using local storage (like SQLite) or integrated with a backend like Firebase for \nsaving user records. \n \n✅ TASK 4: Language Learning App \nBuild an interactive language learning app: \n●​ The app should help users learn new words, phrases, or sentences in a selected language. \n●​ Include daily lessons or flashcards with translations and pronunciations. \n●​ Users can take quizzes or practice tests to check their learning progress. \n●​ The app should have a clean and intuitive UI, with categories like vocabulary, grammar etc. \n●​ Learning data can be stored locally or synced using a backend like Firebase. \n \n🚨 Important Note \nInternship Completion Criteria: \nTo be eligible for the internship certificate, participants must complete a minimum of two or three tasks. \nSubmitting only one task will be considered incomplete, and certificates will not be issued in such cases. \n \n📤 Submission Details \nA submission form will be shared in your respective WhatsApp group. You are required to submit your \ncompleted task only through that form. Please follow the instructions mentioned in the form carefully to ensure \nyour submission is accepted. \n \n📞 Contact Information \n●​ Website: www.codealpha.tech \n●​ WhatsApp: +91 9336576683 \n●​ Email: services@codealpha.tech , services.codealpha@gmail.com \n"
+    ],
+    "key_phrases": [
+      "Flashcard Quiz App",
+      "CodeAlpha",
+      "Interactive"
+    ]
+  },
+  "03_mixed_ar_en_edge.pdf": {
+    "kind": "pdf_mixed_ar_en_edge",
+    "expected_pages": 1,
+    "page_texts": [
+      "TLS &( مقدمة في الشبكات وتشفير البيانات\n)AES-256\n. المصافحة غير المتماثلة لتبادل مفاتيح الجلسةTLS يستخدم بروتوكول\n. في أسوأ الح التO(n log n)  الزمنيةMerge Sort تبلغ كلفة خوارزمية\n. وتستخدم في الفيزياء الحديثةE = mc² المعادلة األساسية للطاقة هي\nTerm / المصطلحRole / الوظيفة\nDNS\nIP ترجمة اسم النطاق إلى عنوان\nWALكتابة التعديالت تسلسل ًيا لضمان العتمادية\n"
+    ],
+    "key_phrases": [
+      "TLS",
+      "AES-256",
+      "Merge Sort",
+      "O(n log n)",
+      "DNS",
+      "WAL",
+      "E = mc²"
+    ]
+  },
+  "04_custom_font_garbled.pdf": {
+    "kind": "pdf_garbled_must_quarantine",
+    "expected_pages": 1,
+    "must_flag_needs_ocr_or_garbled": true,
+    "must_not_be_clean_extracted": true
+  },
+  "04b_arabic_presentation_forms.pdf": {
+    "kind": "pdf_arabic_presentation_forms",
+    "expected_pages": 1,
+    "expected_canonical_words": [
+      "قواعد",
+      "البيانات",
+      "AES-256"
+    ]
+  },
+  "05_scanned_arabic_mixed.pdf": {
+    "kind": "pdf_scanned_needs_ocr",
+    "expected_pages": 2,
+    "must_flag_needs_ocr": true
+  },
+  "06_complex_arabic_real.docx": {
+    "kind": "docx_arabic_complex",
+    "paragraph_count": 187,
+    "table_count": 24,
+    "key_phrases": [
+      "وثيقة التحليل الشامل للمشروع",
+      "Flashcard Quiz App",
+      "تحليل المتطلبات • المنافسين • الوظائف • البيانات • تجربة المستخدم • المعمارية • المخاطر • الاختبارات",
+      "تنبيه منهجي: هذه الوثيقة تفصل بين ما ورد صراحة في ملف CodeAlpha، وما استُنتج هندسيًا لضمان جودة التنفيذ، وما يُقترح كتحسين اختياري. القرارات التي لم تُحسم موضحة بوصفها قرارات مفتوحة، ولا يجوز التعامل معها كمتطلبات رسمية قبل اعتمادها.",
+      "الفهرس",
+      "1. الملخص التنفيذي ونطاق المشروع",
+      "2. المصدر الرسمي واستخراج المتطلبات",
+      "3. أهداف المشروع وأصحاب المصلحة"
+    ]
+  },
+  "07_bilingual_slides.pptx": {
+    "kind": "pptx_bilingual_with_notes",
+    "expected_slides": 1,
+    "key_phrases": [
+      "نظم التشغيل المتقدمة",
+      "Operating Systems",
+      "TLB Hit Ratio",
+      "FIFO",
+      "LRU"
+    ]
+  },
+  "08_pptx_tables_smartart.pptx": {
+    "kind": "pptx_with_smartart_and_table",
+    "expected_slides": 1,
+    "key_phrases": [
+      "Hybrid RAG",
+      "SmartArt",
+      "BM25 Index",
+      "Hybrid OCR",
+      "استخراج النصوص الفائق",
+      "FSRS-5"
+    ]
+  },
+  "09_bilingual_data.xlsx": {
+    "kind": "xlsx_bilingual",
+    "expected_sheets": 2,
+    "key_phrases": [
+      "أحمد علي",
+      "Computer Networks",
+      "سارة محمد",
+      "Operating Systems",
+      "Accuracy"
+    ]
+  },
+  "10_cp1256_arabic.csv": {
+    "kind": "csv_cp1256",
+    "expected_text": "المصطلح,الشرح,المجال\n\"التشفير المتماثل\",\"استخدام نفس المفتاح مثل AES-256\",\"Security\"\n\"المفتاح الأساسي\",\"معرف فريد لكل صف في الجدول\",\"Databases\"\n",
+    "key_phrases": [
+      "التشفير المتماثل",
+      "AES-256",
+      "المفتاح الأساسي"
+    ]
+  },
+  "11_utf16le_arabic.txt": {
+    "kind": "txt_utf16le",
+    "expected_text": "ملخص قواعد البيانات العلائقية Relational Databases\nالمفتاح الأجنبي Foreign Key يضمن التكامل المرجعي بين الجداول.\nالتطبيع Normalization يقلل التكرار عبر الأشكال 1NF و 2NF و 3NF.\n",
+    "key_phrases": [
+      "قواعد البيانات",
+      "Foreign Key",
+      "Normalization"
+    ]
+  },
+  "06b_word_sdt_alternate_ar_en.docx": {
+    "kind": "docx_sdt_alternate_content",
+    "expected_unique_phrase": "النص الحقيقي الفريد في مربع النص TextBox",
+    "expected_max_occurrences_of_unique_phrase": 1,
+    "key_phrases": [
+      "الفصل الأول: أساسيات الشبكات Networking",
+      "محتوى صندوق المحتوى المنظم Content Control TCP/IP",
+      "طبقة النقل Transport Layer",
+      "النص الحقيقي الفريد في مربع النص TextBox",
+      "HTTPS"
+    ]
+  }
+}

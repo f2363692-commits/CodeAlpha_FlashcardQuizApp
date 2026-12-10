@@ -5,8 +5,10 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../extraction/data/extraction_quality_evaluator.dart';
 import '../../extraction/data/unified_extraction_pipeline.dart';
 import '../../nlp/domain/structure_aware_chunker.dart';
+import '../../nlp/domain/text_preprocessor.dart';
 import '../../search/data/lexical_search_engine.dart';
 import '../domain/document_models.dart';
 import 'document_storage_service.dart';
@@ -25,9 +27,13 @@ class DocumentKnowledgeRepository {
     this._pipeline, {
     LexicalSearchEngine? searchEngine,
     StructureAwareChunker? chunker,
+    ExtractionQualityEvaluator? qualityEvaluator,
+    TextPreprocessor? preprocessor,
     Uuid? uuid,
   })  : _searchEngine = searchEngine,
         _chunker = chunker,
+        _quality = qualityEvaluator ?? const ExtractionQualityEvaluator(),
+        _preprocessor = preprocessor ?? const TextPreprocessor(),
         _uuid = uuid ?? const Uuid();
 
   final AppDatabase _db;
@@ -35,6 +41,8 @@ class DocumentKnowledgeRepository {
   final UnifiedExtractionPipeline _pipeline;
   final LexicalSearchEngine? _searchEngine;
   final StructureAwareChunker? _chunker;
+  final ExtractionQualityEvaluator _quality;
+  final TextPreprocessor _preprocessor;
   final Uuid _uuid;
 
   Future<DocumentImportOutcome> importAndExtractDocument({
@@ -83,6 +91,70 @@ class DocumentKnowledgeRepository {
         ? titleOverride.trim()
         : p.basenameWithoutExtension(staged.originalName);
 
+    final rawChunks = _chunker != null
+        ? _chunker.chunkUnits(extraction.chunks)
+        : extraction.chunks;
+    final evaluatedWarnings = List<String>.from(extraction.warnings);
+    final evaluatedChunks = <ExtractedChunkRecord>[];
+    var quarantinedCount = 0;
+
+    for (final chunk in rawChunks) {
+      final assessment = _quality.evaluate(
+        chunk.rawText,
+        contentType: chunk.contentType,
+        ocrConfidence: chunk.confidence < 1.0 ? chunk.confidence : null,
+      );
+      final normalizedSearch = _preprocessor.normalizeForSearch(chunk.rawText);
+      final effectiveNormalized = normalizedSearch.isNotEmpty
+          ? normalizedSearch
+          : chunk.normalizedText;
+      var effectiveConfidence = chunk.confidence;
+      if (assessment.isQuarantined) {
+        quarantinedCount++;
+        effectiveConfidence = assessment.qualityScore < effectiveConfidence
+            ? assessment.qualityScore
+            : effectiveConfidence;
+        if (effectiveConfidence >= 0.45) effectiveConfidence = 0.25;
+        final reasonText = assessment.reasons.isNotEmpty
+            ? assessment.reasons.join(' ')
+            : 'Low extraction quality.';
+        final warn =
+            'WARN_QUARANTINED_UNIT at chunk ${chunk.chunkIndex + 1} [${assessment.warningCodes.join(",")}]: $reasonText';
+        if (!evaluatedWarnings.contains(warn)) {
+          evaluatedWarnings.add(warn);
+        }
+      } else if (assessment.qualityScore < effectiveConfidence) {
+        effectiveConfidence = assessment.qualityScore;
+      }
+
+      evaluatedChunks.add(
+        ExtractedChunkRecord(
+          chunkIndex: chunk.chunkIndex,
+          sectionLocalKey: chunk.sectionLocalKey,
+          contentType: chunk.contentType,
+          rawText: chunk.rawText,
+          normalizedText: effectiveNormalized,
+          tokenCountEst: chunk.tokenCountEst,
+          sourceLocator: chunk.sourceLocator,
+          confidence: effectiveConfidence,
+          needsVisualAi: chunk.needsVisualAi || assessment.isQuarantined,
+        ),
+      );
+    }
+
+    var effectiveStatus = extraction.extractionStatus;
+    var effectiveExtractedUnits = extraction.extractedUnits;
+    if (quarantinedCount > 0) {
+      if (evaluatedChunks.isNotEmpty && quarantinedCount == evaluatedChunks.length) {
+        effectiveStatus = staged.category == DocumentIngestionCategory.pdf
+            ? 'needs_ocr'
+            : 'low_quality';
+        effectiveExtractedUnits = 0;
+      } else if (effectiveStatus == 'extracted') {
+        effectiveStatus = 'partial';
+      }
+    }
+
     try {
       await _db.transaction(() async {
         await _db.into(_db.documents).insert(
@@ -96,13 +168,13 @@ class DocumentKnowledgeRepository {
                 sizeBytes: staged.sizeBytes,
                 checksumSha256: staged.checksumSha256,
                 localPath: staged.localPath,
-                extractionStatus: Value(extraction.extractionStatus),
+                extractionStatus: Value(effectiveStatus),
                 totalUnits: Value(extraction.totalUnits),
-                extractedUnits: Value(extraction.extractedUnits),
+                extractedUnits: Value(effectiveExtractedUnits),
                 warningsJson: Value(
-                  extraction.warnings.isEmpty
+                  evaluatedWarnings.isEmpty
                       ? null
-                      : jsonEncode(extraction.warnings),
+                      : jsonEncode(evaluatedWarnings),
                 ),
                 createdAt: nowMs,
                 updatedAt: nowMs,
@@ -130,10 +202,7 @@ class DocumentKnowledgeRepository {
               );
         }
 
-        final chunksToStore = _chunker != null
-            ? _chunker.chunkUnits(extraction.chunks)
-            : extraction.chunks;
-        for (final chunk in chunksToStore) {
+        for (final chunk in evaluatedChunks) {
           final sectionId = chunk.sectionLocalKey != null
               ? sectionIdByLocalKey[chunk.sectionLocalKey!]
               : null;
@@ -181,11 +250,21 @@ class DocumentKnowledgeRepository {
       await _searchEngine.indexDocument(docId);
     }
 
+    final effectiveResult = UnifiedExtractionResult(
+      extractionStatus: effectiveStatus,
+      totalUnits: extraction.totalUnits,
+      extractedUnits: effectiveExtractedUnits,
+      sections: extraction.sections,
+      chunks: evaluatedChunks,
+      unitReports: extraction.unitReports,
+      warnings: evaluatedWarnings,
+    );
+
     return DocumentImportOutcome(
       documentId: docId,
       deduplicated: false,
       checksumSha256: staged.checksumSha256,
-      extractionResult: extraction,
+      extractionResult: effectiveResult,
     );
   }
 

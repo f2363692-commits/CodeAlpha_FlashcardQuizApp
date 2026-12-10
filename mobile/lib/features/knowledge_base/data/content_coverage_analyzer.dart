@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../extraction/data/extraction_quality_evaluator.dart';
 import '../../nlp/domain/text_preprocessor.dart';
 
 class ContentCoverageReport {
@@ -22,6 +23,7 @@ class ContentCoverageReport {
     required this.incompleteChunkIds,
     required this.inconsistentLocatorChunkIds,
     required this.hasNonExtractableContent,
+    this.garbledChunkIds = const <String>[],
   });
 
   final String documentId;
@@ -54,6 +56,10 @@ class ContentCoverageReport {
   /// was preserved when this flag is true.
   final bool hasNonExtractableContent;
 
+  /// Chunk IDs quarantined due to garbled fonts, mojibake, symbol soup,
+  /// detached Arabic, or low extraction confidence (`< 0.45`).
+  final List<String> garbledChunkIds;
+
   double get extractableCoverageRatio {
     if (totalSourceUnits == 0) return 0.0;
     return extractedSourceUnits / totalSourceUnits;
@@ -75,10 +81,14 @@ class ContentCoverageAnalyzer {
   ContentCoverageAnalyzer(
     this._db, {
     TextPreprocessor? preprocessor,
-  }) : _preprocessor = preprocessor ?? const TextPreprocessor();
+    ExtractionQualityEvaluator qualityEvaluator =
+        const ExtractionQualityEvaluator(),
+  })  : _preprocessor = preprocessor ?? const TextPreprocessor(),
+        _qualityEvaluator = qualityEvaluator;
 
   final AppDatabase _db;
   final TextPreprocessor _preprocessor;
+  final ExtractionQualityEvaluator _qualityEvaluator;
 
   Future<ContentCoverageReport> analyzeDocument(String documentId) async {
     final doc = await (_db.select(_db.documents)
@@ -118,6 +128,7 @@ class ContentCoverageAnalyzer {
     final duplicateIndices = <int>[];
     final incompleteIds = <String>[];
     final inconsistentLocators = <String>[];
+    final garbledChunkIds = <String>[];
     final sectionIdsWithChunks = <String>{};
     final langCounts = <String, int>{
       'ar': 0,
@@ -137,6 +148,13 @@ class ContentCoverageAnalyzer {
 
       if (c.rawText.trim().isEmpty || c.tokenCountEst <= 0) {
         incompleteIds.add(c.id);
+      }
+
+      if (c.extractionConfidence < _qualityEvaluator.quarantineThreshold ||
+          _qualityEvaluator
+              .evaluate(c.rawText, contentType: c.contentType)
+              .isQuarantined) {
+        garbledChunkIds.add(c.id);
       }
 
       final lang = _preprocessor.identifyLanguage(c.rawText).code;
@@ -188,6 +206,7 @@ class ContentCoverageAnalyzer {
       incompleteChunkIds: incompleteIds,
       inconsistentLocatorChunkIds: inconsistentLocators,
       hasNonExtractableContent: nonExtractable > 0,
+      garbledChunkIds: garbledChunkIds,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
+import '../../knowledge_base/data/document_knowledge_repository.dart';
 import '../../knowledge_base/presentation/document_import_actions.dart';
 import '../../privacy/data/privacy_consent_service.dart';
 import '../domain/ai_flashcard_models.dart';
@@ -26,27 +27,87 @@ class AiGeneratorTab extends ConsumerStatefulWidget {
 class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
   ApprovedFreeModel _selectedModel = ApprovedFreeModelCatalog.defaultModel;
   bool _generating = false;
+  bool _busyImport = false;
+  String? _busyOcrDocId;
   String? _error;
   int _refreshTick = 0;
 
   Future<void> _importFile() async {
-    final docId = await DocumentImportActions.pickAndImportFile(context, ref);
-    if (docId != null && mounted) {
-      setState(() {
-        _error = null;
-        _refreshTick++;
-      });
+    if (_busyImport) return;
+    setState(() => _busyImport = true);
+    try {
+      final docId = await DocumentImportActions.pickAndImportFile(context, ref);
+      if (docId != null && mounted) {
+        setState(() {
+          _error = null;
+          _refreshTick++;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busyImport = false);
     }
   }
 
   Future<void> _pasteNotes() async {
-    final docId =
-        await DocumentImportActions.showPasteNotesDialog(context, ref);
-    if (docId != null && mounted) {
-      setState(() {
-        _error = null;
-        _refreshTick++;
-      });
+    if (_busyImport) return;
+    setState(() => _busyImport = true);
+    try {
+      final docId =
+          await DocumentImportActions.showPasteNotesDialog(context, ref);
+      if (docId != null && mounted) {
+        setState(() {
+          _error = null;
+          _refreshTick++;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busyImport = false);
+    }
+  }
+
+  String _formatCloudError(Object error, bool isAr) {
+    final text = error.toString();
+    final shortReason = text
+        .replaceFirst(RegExp(r'^Exception:\s*'), '')
+        .replaceFirst(RegExp(r'^StateError:\s*'), '')
+        .split('\n')
+        .first
+        .trim();
+    if (isAr) {
+      return 'تعذر إتمام التوليد السحابي حاليًا — يمكنك استخدام "توليد محلي" فورًا دون إنترنت.\n(${shortReason.isEmpty ? "خطأ اتصال مؤقت" : shortReason})';
+    }
+    return 'Cloud generation is unavailable right now — tap "Offline" to generate grounded cards locally.\n(${shortReason.isEmpty ? "Temporary connection issue" : shortReason})';
+  }
+
+  Future<void> _confirmDeleteDocument(
+    Document doc,
+    DocumentKnowledgeRepository docRepo,
+    bool isAr,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isAr ? 'حذف المستند؟' : 'Delete document?'),
+        content: Text(
+          isAr
+              ? 'سيتم حذف "${doc.title}" من قاعدة المعرفة. لا يمكن التراجع عن هذا الإجراء.'
+              : 'Delete "${doc.title}" from your knowledge base? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(isAr ? 'حذف' : 'Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await docRepo.deleteDocument(doc.id);
+      if (mounted) setState(() => _refreshTick++);
     }
   }
 
@@ -58,19 +119,35 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
       _error = null;
     });
     try {
+      if (DocumentImportActions.isPdfNeedingOcr(
+        doc.fileExt,
+        doc.extractionStatus,
+      )) {
+        final recovered =
+            await DocumentImportActions.recoverPendingPdfOcrForDocuments(
+          context: context,
+          ref: ref,
+          documentIds: <String>[doc.id],
+        );
+        if (recovered && mounted) {
+          setState(() => _refreshTick++);
+        }
+      }
       final db = ref.read(appDatabaseProvider);
       final generator = ref.read(aiFlashcardGeneratorServiceProvider);
-      final chunks = await (db.select(db.documentChunks)
+      final allChunks = await (db.select(db.documentChunks)
             ..where((c) => c.documentId.equals(doc.id))
             ..orderBy([(c) => OrderingTerm.asc(c.chunkIndex)])
             ..limit(8))
           .get();
+      final chunks =
+          allChunks.where((c) => c.extractionConfidence >= 0.45).toList();
 
       if (chunks.isEmpty) {
         throw StateError(
           isAr
-              ? 'لم يتم استخراج نصوص قابلة للتحليل من هذا المستند.'
-              : 'No extractable text chunks found in this document.',
+              ? 'لا توجد وحدات نصية سليمة ومقروءة في هذا المستند (المحتوى تالف أو يحتاج إلى OCR).'
+              : 'No healthy readable text units were extracted from this document (needs OCR or repair).',
         );
       }
 
@@ -208,6 +285,22 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
         }
       }
 
+      if (mounted &&
+          DocumentImportActions.isPdfNeedingOcr(
+            doc.fileExt,
+            doc.extractionStatus,
+          )) {
+        final recovered =
+            await DocumentImportActions.recoverPendingPdfOcrForDocuments(
+          context: context,
+          ref: ref,
+          documentIds: <String>[doc.id],
+        );
+        if (recovered && mounted) {
+          setState(() => _refreshTick++);
+        }
+      }
+
       final generator = ref.read(aiFlashcardGeneratorServiceProvider);
       final batch = await generator.generateFromDocument(
         documentId: doc.id,
@@ -237,9 +330,7 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = isAr
-              ? 'تعذر الاتصال بالبوابة السحابية حاليًا — يمكنك الضغط على "توليد محلي" للعمل فورًا دون إنترنت.\n($e)'
-              : 'Cloud gateway unreachable right now — tap "Offline" to generate grounded cards locally.\n($e)';
+          _error = _formatCloudError(e, isAr);
         });
       }
     } finally {
@@ -260,12 +351,12 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
         actions: [
           IconButton(
             tooltip: isAr ? 'إضافة نص دراسي' : 'Paste Study Notes',
-            onPressed: _pasteNotes,
+            onPressed: _busyImport ? null : _pasteNotes,
             icon: const Icon(Icons.note_add_outlined),
           ),
           IconButton(
             tooltip: isAr ? 'رفع ملف (PDF/DOCX/TXT...)' : 'Import File',
-            onPressed: _importFile,
+            onPressed: _busyImport ? null : _importFile,
             icon: const Icon(Icons.upload_file_outlined),
           ),
         ],
@@ -297,12 +388,12 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
                 runSpacing: 8,
                 children: [
                   FilledButton.icon(
-                    onPressed: _importFile,
+                    onPressed: _busyImport ? null : _importFile,
                     icon: const Icon(Icons.upload_file_outlined),
                     label: Text(isAr ? 'رفع ملف للتحليل' : 'Upload File'),
                   ),
                   OutlinedButton.icon(
-                    onPressed: _pasteNotes,
+                    onPressed: _busyImport ? null : _pasteNotes,
                     icon: const Icon(Icons.note_add_outlined),
                     label: Text(isAr ? 'لصق نص دراسي' : 'Paste Notes'),
                   ),
@@ -392,7 +483,7 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
                                           .titleMedium,
                                     ),
                                     Text(
-                                      '${doc.fileExt.toUpperCase()} • ${doc.extractionStatus}',
+                                      '${doc.fileExt.toUpperCase()} • ${DocumentImportActions.localizedExtractionStatus(doc.extractionStatus, isAr)}',
                                       style:
                                           Theme.of(context).textTheme.bodySmall,
                                     ),
@@ -401,10 +492,13 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
                               ),
                               IconButton(
                                 tooltip: isAr ? 'حذف المستند' : 'Delete',
-                                onPressed: () async {
-                                  await docRepo.deleteDocument(doc.id);
-                                  if (mounted) setState(() => _refreshTick++);
-                                },
+                                onPressed: _generating || _busyImport
+                                    ? null
+                                    : () => _confirmDeleteDocument(
+                                          doc,
+                                          docRepo,
+                                          isAr,
+                                        ),
                                 icon: const Icon(Icons.delete_outline),
                               ),
                             ],
@@ -429,6 +523,60 @@ class _AiGeneratorTabState extends ConsumerState<AiGeneratorTab> {
                                 icon: const Icon(Icons.cloud_outlined, size: 18),
                                 label: Text(isAr ? 'توليد سحابي AI' : 'Cloud AI'),
                               ),
+                              if (DocumentImportActions.isPdfNeedingOcr(
+                                    doc.fileExt,
+                                    doc.extractionStatus,
+                                  ) &&
+                                  ref
+                                      .read(pdfPageRasterizerProvider)
+                                      .isAvailable)
+                                OutlinedButton.icon(
+                                  onPressed: _generating ||
+                                          _busyImport ||
+                                          _busyOcrDocId != null
+                                      ? null
+                                      : () async {
+                                          setState(() => _busyOcrDocId = doc.id);
+                                          try {
+                                            final ok =
+                                                await DocumentImportActions
+                                                    .runPdfOcrRecovery(
+                                              context: context,
+                                              ref: ref,
+                                              documentId: doc.id,
+                                              pdfPath: doc.localPath,
+                                            );
+                                            if (ok && mounted) {
+                                              setState(() => _refreshTick++);
+                                            }
+                                          } finally {
+                                            if (mounted) {
+                                              setState(
+                                                () => _busyOcrDocId = null,
+                                              );
+                                            }
+                                          }
+                                        },
+                                  icon: _busyOcrDocId == doc.id
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.document_scanner_outlined,
+                                          size: 18,
+                                        ),
+                                  label: Text(
+                                    _busyOcrDocId == doc.id
+                                        ? (isAr
+                                            ? 'جارٍ تشغيل OCR...'
+                                            : 'Running OCR...')
+                                        : (isAr ? 'تشغيل OCR' : 'Run OCR'),
+                                  ),
+                                ),
                             ],
                           ),
                         ],

@@ -27,8 +27,10 @@ import '../features/nlp/domain/structure_aware_chunker.dart';
 import '../features/ocr_stt/data/hybrid_ocr_service.dart';
 import '../features/ocr_stt/data/hybrid_stt_service.dart';
 import '../features/ocr_stt/data/ocr_stt_ingestion_service.dart';
+import '../features/ocr_stt/data/pdf_page_rasterizer.dart';
 import '../features/ocr_stt/domain/ocr_stt_models.dart';
 import '../features/privacy/data/privacy_consent_service.dart';
+import '../features/professor/data/professor_mode_service.dart';
 import '../features/rag/data/hybrid_rag_engine.dart';
 import '../features/rag/data/local_vector_store_service.dart';
 import '../features/search/data/adaptive_lexical_search_engine.dart';
@@ -201,6 +203,10 @@ final ocrSttIngestionServiceProvider = Provider<OcrSttIngestionService>((ref) {
   );
 });
 
+final pdfPageRasterizerProvider = Provider<PdfPageRasterizer>((ref) {
+  return PdfPageRasterizer();
+});
+
 final localVectorStoreServiceProvider =
     Provider<LocalVectorStoreService>((ref) {
   return LocalVectorStoreService(
@@ -218,10 +224,18 @@ final hybridRagEngineProvider = Provider<HybridRagEngine>((ref) {
   );
 });
 
+final professorModeServiceProvider = Provider<ProfessorModeService>((ref) {
+  return ProfessorModeService(
+    ref.watch(appDatabaseProvider),
+    ref.watch(hybridRagEngineProvider),
+  );
+});
+
 final aiChatRepositoryProvider = Provider<AiChatRepository>((ref) {
   return AiChatRepository(
     ref.watch(appDatabaseProvider),
     ref.watch(hybridRagEngineProvider),
+    professorService: ref.watch(professorModeServiceProvider),
   );
 });
 
@@ -230,12 +244,16 @@ final aiStudyAssistantServiceProvider =
   return AiStudyAssistantService(
     ref.watch(appDatabaseProvider),
     ref.watch(hybridRagEngineProvider),
+    professorService: ref.watch(professorModeServiceProvider),
   );
 });
 
 final interactiveQuizRepositoryProvider =
     Provider<InteractiveQuizRepository>((ref) {
-  return InteractiveQuizRepository(ref.watch(appDatabaseProvider));
+  return InteractiveQuizRepository(
+    ref.watch(appDatabaseProvider),
+    gatewayClient: ref.watch(secureAiGatewayClientProvider),
+  );
 });
 
 final documentKnowledgeRepositoryProvider =

@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../ai_generator/domain/ai_flashcard_models.dart';
+import '../../professor/data/professor_mode_service.dart';
+import '../../professor/domain/professor_models.dart';
 import '../../rag/data/hybrid_rag_engine.dart';
 
 class ChatConversationRecord {
@@ -17,6 +19,8 @@ class ChatConversationRecord {
     required this.createdAt,
     required this.updatedAt,
     this.sessionType = 'chat',
+    this.professorConfig = const ProfessorSessionConfig(),
+    this.learningMemory = const ProfessorLearningMemory(),
   });
 
   final String id;
@@ -27,6 +31,8 @@ class ChatConversationRecord {
   final int createdAt;
   final int updatedAt;
   final String sessionType; // 'chat' | 'study_assistant'
+  final ProfessorSessionConfig professorConfig;
+  final ProfessorLearningMemory learningMemory;
 }
 
 class ChatMessageRecord {
@@ -56,11 +62,15 @@ class AiChatRepository {
   AiChatRepository(
     this._db,
     this._ragEngine, {
+    ProfessorModeService? professorService,
     Uuid? uuid,
-  }) : _uuid = uuid ?? const Uuid();
+  })  : _professorService =
+            professorService ?? ProfessorModeService(_db, _ragEngine),
+        _uuid = uuid ?? const Uuid();
 
   final AppDatabase _db;
   final HybridRagEngine _ragEngine;
+  final ProfessorModeService _professorService;
   final Uuid _uuid;
 
   /// Creates a new isolated conversation or study session.
@@ -70,6 +80,7 @@ class AiChatRepository {
     List<String> selectedDocumentIds = const <String>[],
     ApprovedFreeModel? model,
     String sessionType = 'chat',
+    ProfessorSessionConfig professorConfig = const ProfessorSessionConfig(),
   }) async {
     final chosen = model ?? ApprovedFreeModelCatalog.defaultModel;
     if (!ApprovedFreeModelCatalog.isApproved(chosen.providerId, chosen.modelId)) {
@@ -89,6 +100,7 @@ class AiChatRepository {
               title: title.trim().isEmpty ? 'New Chat' : title.trim(),
               sessionType: Value(sessionType),
               selectedDocumentIdsJson: Value(jsonEncode(uniqueDocIds)),
+              professorConfigJson: Value(professorConfig.toJsonString()),
               providerId: chosen.providerId,
               modelId: chosen.modelId,
               createdAt: nowMs,
@@ -258,6 +270,39 @@ class AiChatRepository {
     );
   }
 
+  /// Persists Professor Mode settings (`enabled`, `teachingLevel`,
+  /// `explanationStyle`) strictly on this conversation/session row.
+  Future<void> updateProfessorConfig(
+    String conversationId,
+    ProfessorSessionConfig config,
+  ) async {
+    final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    await (_db.update(_db.chatConversations)
+          ..where((c) => c.id.equals(conversationId)))
+        .write(
+      ChatConversationsCompanion(
+        professorConfigJson: Value(config.toJsonString()),
+        updatedAt: Value(nowMs),
+      ),
+    );
+  }
+
+  /// Persists bounded session learning memory strictly on [conversationId].
+  Future<void> updateLearningMemory(
+    String conversationId,
+    ProfessorLearningMemory memory,
+  ) async {
+    final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    await (_db.update(_db.chatConversations)
+          ..where((c) => c.id.equals(conversationId)))
+        .write(
+      ChatConversationsCompanion(
+        learningMemoryJson: Value(memory.toJsonString()),
+        updatedAt: Value(nowMs),
+      ),
+    );
+  }
+
   /// Replaces the exact set of documents linked to [conversationId].
   Future<void> updateSelectedDocuments(
     String conversationId,
@@ -327,6 +372,7 @@ class AiChatRepository {
   Future<void> saveOfflineAssistantReply({
     required String conversationId,
     required GroundedRagResponse response,
+    ProfessorLearningMemory? updatedMemory,
   }) async {
     final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch + 1;
     final citationsJson = response.citations.isEmpty
@@ -346,7 +392,14 @@ class AiChatRepository {
           );
       await (_db.update(_db.chatConversations)
             ..where((c) => c.id.equals(conversationId)))
-          .write(ChatConversationsCompanion(updatedAt: Value(nowMs)));
+          .write(
+        ChatConversationsCompanion(
+          learningMemoryJson: updatedMemory != null
+              ? Value(updatedMemory.toJsonString())
+              : const Value.absent(),
+          updatedAt: Value(nowMs),
+        ),
+      );
     });
   }
 
@@ -355,6 +408,7 @@ class AiChatRepository {
     required String conversationId,
     required String userText,
     required GroundedRagResponse response,
+    ProfessorLearningMemory? updatedMemory,
   }) async {
     final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
     final citationsJson = response.citations.isEmpty
@@ -383,7 +437,14 @@ class AiChatRepository {
           );
       await (_db.update(_db.chatConversations)
             ..where((c) => c.id.equals(conversationId)))
-          .write(ChatConversationsCompanion(updatedAt: Value(nowMs + 1)));
+          .write(
+        ChatConversationsCompanion(
+          learningMemoryJson: updatedMemory != null
+              ? Value(updatedMemory.toJsonString())
+              : const Value.absent(),
+          updatedAt: Value(nowMs + 1),
+        ),
+      );
     });
     await autoTitleIfDefault(conversationId, userText);
   }
@@ -415,6 +476,8 @@ class AiChatRepository {
     int maxHistoryTurns = 10,
     bool allowOpenEndedChat = false,
     bool skipPersistingUserMessage = false,
+    bool isArabicUi = false,
+    bool offlineProfessorFallback = false,
   }) async {
     final conv = await getConversation(conversationId);
     if (conv == null) {
@@ -458,21 +521,42 @@ class AiChatRepository {
     // Strict relational scope from `conversation_documents` (empty set = NO docs).
     final allowedDocIds = conv.selectedDocumentIds.toSet();
 
-    final ragRes = allowOpenEndedChat
-        ? await _ragEngine.answerConversational(
-            query: userText.trim(),
-            model: model,
-            documentIds: allowedDocIds,
-            queryVector: queryVector,
-            conversationHistory: historyPayload,
-          )
-        : await _ragEngine.answerGrounded(
-            query: userText.trim(),
-            model: model,
-            documentIds: allowedDocIds,
-            queryVector: queryVector,
-            conversationHistory: historyPayload,
-          );
+    late final GroundedRagResponse ragRes;
+    ProfessorLearningMemory? nextMemory;
+
+    if (conv.professorConfig.enabled) {
+      final profResult = await _professorService.askProfessor(
+        query: userText.trim(),
+        documentIds: allowedDocIds,
+        config: conv.professorConfig,
+        memory: conv.learningMemory,
+        model: model,
+        queryVector: queryVector,
+        conversationHistory: recentHistory
+            .map((m) => <String, String>{'role': m.role, 'content': m.content})
+            .toList(),
+        isArabicUi: isArabicUi,
+        offlineOnly: offlineProfessorFallback,
+      );
+      ragRes = profResult.response;
+      nextMemory = profResult.updatedMemory;
+    } else {
+      ragRes = allowOpenEndedChat
+          ? await _ragEngine.answerConversational(
+              query: userText.trim(),
+              model: model,
+              documentIds: allowedDocIds,
+              queryVector: queryVector,
+              conversationHistory: historyPayload,
+            )
+          : await _ragEngine.answerGrounded(
+              query: userText.trim(),
+              model: model,
+              documentIds: allowedDocIds,
+              queryVector: queryVector,
+              conversationHistory: historyPayload,
+            );
+    }
 
     // Citation isolation guard: reject any citation outside allowedDocIds.
     final verifiedCitations = ragRes.citations
@@ -499,7 +583,14 @@ class AiChatRepository {
           );
       await (_db.update(_db.chatConversations)
             ..where((c) => c.id.equals(conversationId)))
-          .write(ChatConversationsCompanion(updatedAt: Value(assistantTime)));
+          .write(
+        ChatConversationsCompanion(
+          learningMemoryJson: nextMemory != null
+              ? Value(nextMemory.toJsonString())
+              : const Value.absent(),
+          updatedAt: Value(assistantTime),
+        ),
+      );
     });
 
     return ChatMessageRecord(
@@ -526,6 +617,10 @@ class AiChatRepository {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       sessionType: row.sessionType,
+      professorConfig:
+          ProfessorSessionConfig.fromJsonString(row.professorConfigJson),
+      learningMemory:
+          ProfessorLearningMemory.fromJsonString(row.learningMemoryJson),
     );
   }
 

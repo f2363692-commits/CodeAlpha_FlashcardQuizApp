@@ -439,6 +439,10 @@ class ChatConversations extends Table {
       text().withDefault(const Constant('chat'))(); // 'chat' | 'study_assistant'
   TextColumn get selectedDocumentIdsJson =>
       text().withDefault(const Constant('[]'))();
+  TextColumn get professorConfigJson =>
+      text().withDefault(const Constant('{}'))();
+  TextColumn get learningMemoryJson =>
+      text().withDefault(const Constant('{}'))();
   TextColumn get providerId => text()();
   TextColumn get modelId => text()();
   IntColumn get createdAt => integer()();
@@ -480,13 +484,18 @@ class ChatMessages extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Interactive Quiz definitions (Phase 7 — strictly isolated from FSRS-5 & ReviewLogs).
+/// Interactive Quiz definitions (Phase 7 + Smart Variation Engine — strictly isolated from FSRS-5 & ReviewLogs).
 class InteractiveQuizzes extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();
   TextColumn get sourceDocumentId => text()
       .nullable()
       .references(Documents, #id, onDelete: KeyAction.setNull)();
+  TextColumn get sourceIdsJson =>
+      text().withDefault(const Constant('[]'))();
+  TextColumn get quizConfigJson =>
+      text().withDefault(const Constant('{}'))();
+  TextColumn get limitedSourceWarning => text().nullable()();
   TextColumn get difficulty => text().withDefault(const Constant('medium'))();
   IntColumn get timerSeconds => integer().nullable()();
   BoolColumn get isRemediation =>
@@ -509,6 +518,11 @@ class QuizQuestions extends Table {
   TextColumn get correctAnswerJson => text()();
   TextColumn get explanation => text()();
   TextColumn get difficulty => text().withDefault(const Constant('medium'))();
+  TextColumn get canonicalKey =>
+      text().withDefault(const Constant(''))();
+  TextColumn get contentFingerprint =>
+      text().withDefault(const Constant(''))();
+  TextColumn get topic => text().withDefault(const Constant('General'))();
   TextColumn get sourceDocumentId => text().nullable()();
   TextColumn get sourceChunkId => text().nullable()();
   TextColumn get sourceLocatorJson => text().nullable()();
@@ -517,7 +531,7 @@ class QuizQuestions extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Persisted Interactive Quiz attempt results (strictly separate from ReviewLogs / FSRS-5).
+/// Persisted Interactive Quiz attempt lifecycle & summary (strictly separate from ReviewLogs / FSRS-5).
 class QuizAttempts extends Table {
   TextColumn get id => text()();
   TextColumn get quizId =>
@@ -529,8 +543,61 @@ class QuizAttempts extends Table {
   IntColumn get correctCount => integer()();
   RealColumn get scorePercent => real()();
   TextColumn get answersJson => text()();
+  TextColumn get status =>
+      text().withDefault(const Constant('completed'))(); // not_started|in_progress|completed|abandoned
+  IntColumn get currentQuestionIndex =>
+      integer().withDefault(const Constant(0))();
+  TextColumn get quizConfigJson =>
+      text().withDefault(const Constant('{}'))();
+  BoolColumn get isLocked =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
   BoolColumn get isRemediation =>
       boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Independent per-question answer persistence saved immediately on every answer/skip.
+class QuizAttemptAnswers extends Table {
+  TextColumn get id => text()();
+  TextColumn get attemptId =>
+      text().references(QuizAttempts, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId =>
+      text().references(QuizQuestions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionType => text()();
+  TextColumn get userAnswerJson => text().nullable()();
+  TextColumn get correctAnswerJson => text()();
+  BoolColumn get isCorrect =>
+      boolean().withDefault(const Constant(false))();
+  RealColumn get earnedScore =>
+      real().withDefault(const Constant(0.0))();
+  IntColumn get answeredAt => integer()();
+  IntColumn get timeSpentSeconds =>
+      integer().withDefault(const Constant(0))();
+  BoolColumn get skipped => boolean().withDefault(const Constant(false))();
+  TextColumn get explanation => text().withDefault(const Constant(''))();
+  TextColumn get topic => text().withDefault(const Constant('General'))();
+  TextColumn get sourceTitle => text().withDefault(const Constant(''))();
+  TextColumn get sourceLocatorJson => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Cross-attempt question exposure log used to prevent repetitive quizzes without altering Flashcards/FSRS-5.
+class QuizQuestionExposures extends Table {
+  TextColumn get id => text()();
+  TextColumn get canonicalKey => text()();
+  TextColumn get contentFingerprint => text()();
+  TextColumn get questionType => text()();
+  TextColumn get sourceId => text().nullable()();
+  TextColumn get topic => text().withDefault(const Constant('General'))();
+  IntColumn get lastSeenAt => integer()();
+  IntColumn get seenCount => integer().withDefault(const Constant(1))();
+  IntColumn get correctCount => integer().withDefault(const Constant(0))();
+  IntColumn get wrongCount => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

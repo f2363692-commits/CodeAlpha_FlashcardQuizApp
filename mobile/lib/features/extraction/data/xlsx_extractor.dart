@@ -116,7 +116,7 @@ class XlsxExtractor {
               cellValue = sharedStrings[idx];
             }
           } else if (type == 'inlineStr' && isEl != null) {
-            cellValue = isEl.findAllElements('t').map((t) => t.innerText).join();
+            cellValue = _extractRichTextWithoutPhonetics(isEl);
           } else if (type == 'b' && vEl != null) {
             cellValue = vEl.innerText.trim() == '1' ? 'TRUE' : 'FALSE';
           } else if (fEl != null) {
@@ -158,11 +158,12 @@ class XlsxExtractor {
         continue;
       }
 
-      final headers = parsedRows.first.$2;
+      final headerRowIdx = _detectHeaderRowIndex(parsedRows);
+      final headers = parsedRows[headerRowIdx].$2;
       for (var rIdx = 0; rIdx < parsedRows.length; rIdx++) {
         final (rowNum, rowValues) = parsedRows[rIdx];
-        final rawRow = rIdx == 0
-            ? rowValues.join(' | ')
+        final rawRow = rIdx <= headerRowIdx
+            ? rowValues.where((v) => v.trim().isNotEmpty).join(' | ')
             : _formatMappedRow(headers, rowValues);
         final normalized = ExtractionTextHelper.normalizeWhitespace(rawRow);
         chunks.add(
@@ -227,8 +228,44 @@ class XlsxExtractor {
     final doc = XmlDocument.parse(utf8.decode(file.content as List<int>));
     return doc
         .findAllElements('si')
-        .map((si) => si.findAllElements('t').map((t) => t.innerText).join())
+        .map(_extractRichTextWithoutPhonetics)
         .toList();
+  }
+
+  /// Collects `<t>` text runs inside `<si>`/`<is>`/`<r>` while ignoring
+  /// `<rPh>` phonetic guide runs (ruby annotations).
+  String _extractRichTextWithoutPhonetics(XmlElement root) {
+    final sb = StringBuffer();
+    void walk(XmlNode node) {
+      if (node is XmlElement) {
+        if (node.name.local == 'rPh') return;
+        if (node.name.local == 't') {
+          sb.write(node.innerText);
+          return;
+        }
+      }
+      for (final child in node.children) {
+        walk(child);
+      }
+    }
+
+    walk(root);
+    return sb.toString();
+  }
+
+  /// Detects a real multi-column table header row when row 0 is a single-cell
+  /// title banner above the actual table headers.
+  int _detectHeaderRowIndex(List<(int, List<String>)> parsedRows) {
+    if (parsedRows.length <= 1) return 0;
+    final firstNonEmpty =
+        parsedRows.first.$2.where((c) => c.trim().isNotEmpty).length;
+    if (firstNonEmpty >= 2) return 0;
+    for (var i = 1; i < parsedRows.length && i < 6; i++) {
+      final nonEmpty =
+          parsedRows[i].$2.where((c) => c.trim().isNotEmpty).length;
+      if (nonEmpty >= 2) return i;
+    }
+    return 0;
   }
 
   Map<String, String> _parseRelationships(ArchiveFile? file) {

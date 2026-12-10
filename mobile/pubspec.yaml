@@ -1,7 +1,7 @@
 name: flashcard_quiz_app
 description: "Offline-first Flashcard Quiz App with Spaced Repetition (FSRS), Decks, Media, Statistics, Backup, and Arabic/English RTL/LTR support."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.2.0+3
 
 environment:
   sdk: ^3.11.5

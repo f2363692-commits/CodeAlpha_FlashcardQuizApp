@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../ai_generator/domain/ai_flashcard_models.dart';
+import '../../professor/data/professor_mode_service.dart';
+import '../../professor/domain/professor_models.dart';
 import '../../rag/data/hybrid_rag_engine.dart';
 
 class StudyProgressInsight {
@@ -22,10 +24,46 @@ class StudyProgressInsight {
 /// Consent + Source Traceability + Abstention when unsupported).
 /// Reads `review_logs` / `fsrs_states` strictly READ-ONLY without modifying `FSRS-5`.
 class AiStudyAssistantService {
-  AiStudyAssistantService(this._db, this._ragEngine);
+  AiStudyAssistantService(
+    this._db,
+    this._ragEngine, {
+    ProfessorModeService? professorService,
+  }) : _professorService =
+            professorService ?? ProfessorModeService(_db, _ragEngine);
 
   final AppDatabase _db;
   final HybridRagEngine _ragEngine;
+  final ProfessorModeService _professorService;
+
+  Future<ProfessorDocumentProfile> buildProfessorProfile(
+    Set<String> documentIds,
+  ) {
+    return _professorService.buildScopedProfile(documentIds);
+  }
+
+  Future<ProfessorResponseResult> askProfessorSession({
+    required String query,
+    required Set<String> documentIds,
+    required ProfessorSessionConfig config,
+    required ProfessorLearningMemory memory,
+    ApprovedFreeModel? model,
+    List<double>? queryVector,
+    List<Map<String, String>> conversationHistory = const <Map<String, String>>[],
+    bool isArabicUi = false,
+    bool offlineOnly = false,
+  }) {
+    return _professorService.askProfessor(
+      query: query,
+      documentIds: documentIds,
+      config: config,
+      memory: memory,
+      model: model,
+      queryVector: queryVector,
+      conversationHistory: conversationHistory,
+      isArabicUi: isArabicUi,
+      offlineOnly: offlineOnly,
+    );
+  }
 
   Future<GroundedRagResponse> explainTopic({
     required String topic,

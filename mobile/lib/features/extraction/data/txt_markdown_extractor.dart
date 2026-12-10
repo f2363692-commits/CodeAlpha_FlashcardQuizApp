@@ -1,23 +1,27 @@
-import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../../knowledge_base/domain/document_models.dart';
 import 'text_normalizer.dart';
 
 /// Structural extractor for `.txt`, `.md`, and `.markdown` files.
 ///
-/// Preserves 100% of original UTF-8 text (including Arabic Tashkeel, RTL
-/// punctuation, lists, and code blocks) and extracts nested Markdown headings
-/// (`#` through `######`) into a hierarchical section tree.
+/// Preserves 100% of decoded text (UTF-8, UTF-16LE/BE, Windows-1256 CP1256,
+/// Arabic Tashkeel, RTL punctuation, lists, and code blocks) and extracts
+/// nested Markdown headings (`#` through `######`) into a section tree.
 class TxtMarkdownExtractor {
   const TxtMarkdownExtractor();
 
   UnifiedExtractionResult extract(String filePath, {required bool isMarkdown}) {
     final bytes = File(filePath).readAsBytesSync();
-    final decoded = utf8.decode(bytes, allowMalformed: false);
+    final decoded = ExtractionTextHelper.decodeTextBytes(Uint8List.fromList(bytes));
     final cleanText = ExtractionTextHelper.normalizeLineEndings(
-      ExtractionTextHelper.stripUtf8Bom(decoded),
+      ExtractionTextHelper.stripUtf8Bom(decoded.text),
     );
+    final warnings = <String>[
+      if (decoded.warningCode != null)
+        '${decoded.warningCode}: Decoded text using ${decoded.encoding} fallback.',
+    ];
 
     if (cleanText.trim().isEmpty) {
       return const UnifiedExtractionResult(
@@ -192,6 +196,7 @@ class TxtMarkdownExtractor {
       sections: sections,
       chunks: chunks,
       unitReports: reports,
+      warnings: warnings,
     );
   }
 }

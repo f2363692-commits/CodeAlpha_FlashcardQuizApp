@@ -248,6 +248,57 @@ void main() {
       expect(replyD.abstained, isFalse);
       expect(replyD.citations, isEmpty);
       expect(replyD.content, contains('لا يحتوي المستند المرفوع'));
+
+      // Scenario F (Live Device Regression): Arabic overview/quiz/source-count prompts
+      // ("كم في مصادر", "اشرح لي النص", "سوي لي منه اختبار") over multiple ENGLISH
+      // PDF + MP3/STT sources (including garbled cover header in chunk 0).
+      final multiConvId = await chatRepo.createConversation(
+        title: 'اشرح لي النص',
+        selectedDocumentIds: const <String>[],
+      );
+      final enPdf = File(p.join(tmpDir.path, 'Entrepreneurship_IT.md'))
+        ..writeAsStringSync(
+          'Entrepreneurship for Information Technology\n'
+          'لΎمϋلأ\u038d ةدΎϳر تΎموϠόمϟ\u038d\n\n'
+          'Chapter 1: Innovation & Venture Creation\n'
+          'Technology entrepreneurship combines opportunity recognition, MVP validation, and scalable software architecture to build sustainable ventures.\n',
+        );
+      final mp3Intro = File(p.join(tmpDir.path, '01_copyright.txt'))
+        ..writeAsStringSync(
+          'Welcome to the audio program for The Complete Guide to the TOEFL Test.',
+        );
+      final mp3Listening = File(p.join(tmpDir.path, '02_listening_preview_test.txt'))
+        ..writeAsStringSync(
+          'Listening preview test. Section 1 tests comprehension of academic lectures on ecosystem balance and photosynthesis.',
+        );
+      final d1 = await docRepo.importAndExtractDocument(sourcePath: mp3Intro.path);
+      final d2 = await docRepo.importAndExtractDocument(sourcePath: mp3Listening.path);
+      final d3 = await docRepo.importAndExtractDocument(sourcePath: enPdf.path);
+      await chatRepo.updateSelectedDocuments(
+        multiConvId,
+        <String>[d1.documentId, d2.documentId, d3.documentId],
+      );
+
+      for (final arPrompt in const <String>[
+        'كم في مصادر',
+        'اشرح لي النص',
+        'سوي لي منه اختبار',
+      ]) {
+        final reply = await chatRepo.sendMessage(
+          conversationId: multiConvId,
+          userText: arPrompt,
+          allowOpenEndedChat: true,
+        );
+        final lastMsgs = capturedRequests.last['messages'] as List;
+        final userPayload = lastMsgs.last['content'] as String;
+        expect(userPayload, contains('ATTACHED_SOURCES (3):'));
+        expect(userPayload, contains('SOURCE_CHUNKS:'));
+        expect(userPayload, contains('01_copyright'));
+        expect(userPayload, contains('02_listening_preview_test'));
+        expect(userPayload, contains('Entrepreneurship_IT'));
+        expect(reply.abstained, isFalse);
+        expect(reply.citations, isNotEmpty);
+      }
     },
   );
 }

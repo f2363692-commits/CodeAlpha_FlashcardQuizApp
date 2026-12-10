@@ -6,11 +6,13 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../extraction/data/extraction_quality_evaluator.dart';
 import '../../nlp/domain/text_preprocessor.dart';
 import '../../search/data/lexical_search_engine.dart';
 import '../domain/ocr_stt_models.dart';
 import 'hybrid_ocr_service.dart';
 import 'hybrid_stt_service.dart';
+import 'pdf_page_rasterizer.dart';
 
 /// Persists OCR (images & scanned PDF pages) and STT (chunked audio transcripts)
 /// directly into the existing local Knowledge Base (`document_chunks` +
@@ -21,14 +23,18 @@ class OcrSttIngestionService {
     this._db, {
     LexicalSearchEngine? searchEngine,
     TextPreprocessor? preprocessor,
+    ExtractionQualityEvaluator qualityEvaluator =
+        const ExtractionQualityEvaluator(),
     Uuid? uuid,
   })  : _searchEngine = searchEngine,
         _preprocessor = preprocessor ?? const TextPreprocessor(),
+        _qualityEvaluator = qualityEvaluator,
         _uuid = uuid ?? const Uuid();
 
   final AppDatabase _db;
   final LexicalSearchEngine? _searchEngine;
   final TextPreprocessor _preprocessor;
+  final ExtractionQualityEvaluator _qualityEvaluator;
   final Uuid _uuid;
 
   Future<void> ingestOcrBatch({
@@ -276,5 +282,188 @@ class OcrSttIngestionService {
 
     await ingestSttBatch(documentId: documentId, batch: batch);
     return batch;
+  }
+
+  /// Rasterizes only `pdf_page` units currently marked `needs_ocr` using
+  /// [PdfPageRasterizer] (Android `PdfRenderer`), runs [HybridOcrService],
+  /// applies [ExtractionQualityEvaluator] quarantine checks, and merges
+  /// recovered pages into the existing document without discarding healthy
+  /// native digital pages.
+  ///
+  /// Throws [PdfRasterizationUnavailableException] cleanly on non-Android hosts
+  /// when [PdfPageRasterizerBridge.isSupportedOnCurrentPlatform] is false.
+  Future<OcrBatchResult> processPdfNeedsOcrPages({
+    required String documentId,
+    required String pdfPath,
+    required PdfPageRasterizer rasterizer,
+    required HybridOcrService ocrService,
+    required bool allowCloudEscalation,
+    bool expectedArabic = true,
+    int dpi = 150,
+    int maxPagesPerRun = 24,
+  }) async {
+    final unitReports = await (_db.select(_db.documentUnitReports)
+          ..where((r) =>
+              r.documentId.equals(documentId) &
+              r.unitType.equals('pdf_page') &
+              r.status.equals('needs_ocr'))
+          ..orderBy([(r) => OrderingTerm.asc(r.unitIndex)]))
+        .get();
+
+    final targetPages =
+        unitReports.map((r) => r.unitIndex).take(maxPagesPerRun).toList();
+    if (targetPages.isEmpty) {
+      return const OcrBatchResult(
+        units: <OcrUnitOutcome>[],
+        warnings: <String>[],
+      );
+    }
+
+    final tempWorkDir =
+        await Directory.systemTemp.createTemp('pdf_ocr_raster_');
+    try {
+      final rendered = await rasterizer.rasterizePages(
+        pdfPath: pdfPath,
+        pageNumbers: targetPages,
+        workDir: tempWorkDir,
+        dpi: dpi,
+      );
+
+      final inputs = <OcrPageInput>[];
+      for (final page in rendered) {
+        final bytes = await File(page.imagePath).readAsBytes();
+        final isPng = page.imagePath.toLowerCase().endsWith('.png');
+        inputs.add(
+          OcrPageInput(
+            unitIndex: page.pageNumber,
+            imageBytes: bytes,
+            mimeType: isPng ? 'image/png' : 'image/jpeg',
+            pageNumber: page.pageNumber,
+            imageIndex: 0,
+            expectedArabic: expectedArabic,
+          ),
+        );
+      }
+
+      final batch = await ocrService.processPages(
+        pages: inputs,
+        allowCloudEscalation: allowCloudEscalation,
+      );
+
+      final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+      final existingChunks = await (_db.select(_db.documentChunks)
+            ..where((c) => c.documentId.equals(documentId)))
+          .get();
+      var nextChunkIdx = existingChunks.isEmpty
+          ? 0
+          : (existingChunks
+                  .map((c) => c.chunkIndex)
+                  .reduce((a, b) => a > b ? a : b) +
+              1);
+
+      await _db.transaction(() async {
+        for (final unit in batch.units) {
+          final pageNum = unit.unitIndex;
+          // Clear previous recovered OCR chunks only for this specific page
+          await (_db.delete(_db.documentChunks)
+                ..where((c) =>
+                    c.documentId.equals(documentId) &
+                    c.contentType.equals('ocr_page') &
+                    c.sourceLocatorJson.equals(unit.sourceLocatorJson)))
+              .go();
+
+          var acceptedHealthy = false;
+          if (unit.succeeded && unit.text.trim().isNotEmpty) {
+            final eval = _qualityEvaluator.evaluate(
+              unit.text,
+              ocrConfidence: unit.confidence,
+            );
+            final effectiveConf = eval.isQuarantined
+                ? (eval.qualityScore < 0.45 ? eval.qualityScore : 0.25)
+                : (eval.qualityScore < unit.confidence
+                    ? eval.qualityScore
+                    : unit.confidence);
+            acceptedHealthy = !eval.isQuarantined && effectiveConf >= 0.45;
+            final norm = _preprocessor.normalizeForSearch(unit.text);
+            final tokEst = (unit.text.length / 3.5).ceil();
+
+            await _db.into(_db.documentChunks).insert(
+                  DocumentChunksCompanion.insert(
+                    id: _uuid.v4(),
+                    documentId: documentId,
+                    chunkIndex: nextChunkIdx++,
+                    contentType: 'ocr_page',
+                    rawText: unit.text,
+                    normalizedText: norm,
+                    tokenCountEst: Value(tokEst),
+                    sourceLocatorJson: unit.sourceLocatorJson,
+                    extractionConfidence: Value(effectiveConf),
+                    needsVisualAi: Value(
+                      !acceptedHealthy ||
+                          (!unit.escalatedToCloud && effectiveConf < 0.72),
+                    ),
+                    createdAt: nowMs,
+                  ),
+                );
+          }
+
+          await (_db.update(_db.documentUnitReports)
+                ..where((r) =>
+                    r.documentId.equals(documentId) &
+                    r.unitType.equals('pdf_page') &
+                    r.unitIndex.equals(pageNum)))
+              .write(
+            DocumentUnitReportsCompanion(
+              status: Value(acceptedHealthy ? 'extracted_text' : 'needs_ocr'),
+              warningCode: Value(
+                acceptedHealthy
+                    ? null
+                    : (unit.warnings.isEmpty
+                        ? 'WARN_PDF_OCR_LOW_QUALITY'
+                        : unit.warnings.join(',')),
+              ),
+              errorDetail: Value(acceptedHealthy ? null : unit.errorDetail),
+            ),
+          );
+        }
+
+        // Recompute aggregate document extraction counts cleanly
+        final updatedReports = await (_db.select(_db.documentUnitReports)
+              ..where((r) => r.documentId.equals(documentId)))
+            .get();
+        final total = updatedReports.length;
+        final extracted =
+            updatedReports.where((r) => r.status == 'extracted_text').length;
+        final needsOcrRemaining =
+            updatedReports.where((r) => r.status == 'needs_ocr').length;
+        final docStatus = extracted == total && total > 0
+            ? 'extracted'
+            : (extracted > 0
+                ? 'partial'
+                : (needsOcrRemaining > 0 ? 'needs_ocr' : 'failed'));
+
+        await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+            .write(
+          DocumentsCompanion(
+            extractionStatus: Value(docStatus),
+            extractedUnits: Value(extracted),
+            warningsJson: docStatus == 'extracted'
+                ? const Value<String?>(null)
+                : const Value<String?>.absent(),
+            updatedAt: Value(nowMs),
+          ),
+        );
+      });
+
+      if (_searchEngine != null) {
+        await _searchEngine.indexDocument(documentId);
+      }
+
+      return batch;
+    } finally {
+      if (await tempWorkDir.exists()) {
+        await tempWorkDir.delete(recursive: true);
+      }
+    }
   }
 }

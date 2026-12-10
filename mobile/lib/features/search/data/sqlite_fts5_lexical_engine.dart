@@ -59,6 +59,7 @@ class SqliteFts5LexicalEngine implements LexicalSearchEngine {
         [documentId],
       );
       for (final chunk in chunks) {
+        if (chunk.extractionConfidence < 0.45) continue;
         final searchable = _preprocessor.normalizeForSearch(chunk.rawText);
         if (searchable.isEmpty) continue;
         await _db.customStatement(

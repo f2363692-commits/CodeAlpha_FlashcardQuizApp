@@ -1,22 +1,23 @@
-import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../../knowledge_base/domain/document_models.dart';
 import 'text_normalizer.dart';
 
-/// RFC-4180 compliant UTF-8 CSV extractor.
+/// RFC-4180 compliant CSV extractor with UTF-8, UTF-16LE/BE, and CP1256 support.
 ///
-/// Handles UTF-8 BOM, quoted multiline fields (`"line1\nline2"`), embedded
-/// commas, escaped double quotes (`""`), Arabic & English cells, and reports
-/// unclosed-quote malformed rows without silent dropping.
+/// Handles UTF-8 BOM, UTF-16LE/BE, Windows-1256 Arabic legacy CSVs, quoted
+/// multiline fields (`"line1\nline2"`), embedded commas, escaped double quotes
+/// (`""`), Arabic & English cells, and reports unclosed-quote malformed rows.
 class CsvExtractor {
   const CsvExtractor();
 
   UnifiedExtractionResult extract(String filePath) {
     final bytes = File(filePath).readAsBytesSync();
-    final decoded = utf8.decode(bytes, allowMalformed: false);
+    final decoded =
+        ExtractionTextHelper.decodeTextBytes(Uint8List.fromList(bytes));
     final input = ExtractionTextHelper.normalizeLineEndings(
-      ExtractionTextHelper.stripUtf8Bom(decoded),
+      ExtractionTextHelper.stripUtf8Bom(decoded.text),
     );
 
     if (input.trim().isEmpty) {
@@ -86,7 +87,10 @@ class CsvExtractor {
     final headers = rows.isNotEmpty ? rows.first : const <String>[];
     final chunks = <ExtractedChunkRecord>[];
     final reports = <UnitReportRecord>[];
-    final warnings = <String>[];
+    final warnings = <String>[
+      if (decoded.warningCode != null)
+        '${decoded.warningCode}: Decoded CSV using ${decoded.encoding} fallback.',
+    ];
 
     for (var r = 0; r < rows.length; r++) {
       final rowNum = r + 1;

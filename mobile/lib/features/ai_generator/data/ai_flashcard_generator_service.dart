@@ -95,13 +95,19 @@ class AiFlashcardGeneratorService {
       throw StateError('Document "$documentId" not found or deleted.');
     }
 
-    final dbChunks = await (_db.select(_db.documentChunks)
+    final allDbChunks = await (_db.select(_db.documentChunks)
           ..where((c) => c.documentId.equals(documentId))
           ..orderBy([(c) => OrderingTerm.asc(c.chunkIndex)])
           ..limit(maxChunks))
         .get();
+    final dbChunks =
+        allDbChunks.where((c) => c.extractionConfidence >= 0.45).toList();
     if (dbChunks.isEmpty) {
-      throw StateError('Document "$documentId" has no extracted text chunks.');
+      throw StateError(
+        allDbChunks.isEmpty
+            ? 'Document "$documentId" has no extracted text chunks.'
+            : 'Document "$documentId" contains only unreadable/quarantined units and requires OCR or re-extraction before generating flashcards.',
+      );
     }
 
     final chunksById = <String, SourceChunkContext>{
@@ -208,6 +214,11 @@ class AiFlashcardGeneratorService {
     if (chunkRow == null) {
       throw StateError(
         'Cannot regenerate: source chunk "${originalDraft.chunkId}" no longer exists.',
+      );
+    }
+    if (chunkRow.extractionConfidence < 0.45) {
+      throw StateError(
+        'Cannot regenerate: source chunk "${originalDraft.chunkId}" is quarantined as unreadable.',
       );
     }
 

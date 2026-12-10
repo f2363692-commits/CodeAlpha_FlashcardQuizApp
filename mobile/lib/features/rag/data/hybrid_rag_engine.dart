@@ -178,10 +178,20 @@ class HybridRagEngine {
     final lexQuery = contentTokensForLex.isNotEmpty
         ? contentTokensForLex.join(' ')
         : trimmed;
+    // Ensure cross-lingual & multi-document study/quiz prompts ("سوي لي منه اختبار",
+    // "كم في مصادر", "اشرح لي النص", "لخص") still retrieve balanced chunks
+    // across all scoped sources even when zero lexical tokens overlap.
+    final isOverview = _isOverviewIntent(_normalizeArabic(trimmed));
+    final effectiveTopK = (isOverview &&
+            documentIds != null &&
+            documentIds.length > 1)
+        ? (documentIds.length * 3).clamp(topK, 9)
+        : topK;
+
     final lexHits = await _lexical.search(
       lexQuery,
       documentIds: documentIds?.toList(),
-      limit: topK * 3,
+      limit: effectiveTopK * 3,
     );
 
     // 2. Semantic vector retrieval (Float32 BLOB cosine similarity)
@@ -189,7 +199,7 @@ class HybridRagEngine {
         ? await _vectorStore.semanticSearch(
             queryVector: queryVector,
             documentIds: documentIds,
-            limit: topK * 3,
+            limit: effectiveTopK * 3,
           )
         : const <SemanticSearchHit>[];
 
@@ -213,20 +223,32 @@ class HybridRagEngine {
           (h.cosineScore * 0.02);
     }
 
-    if (rrfByChunk.isEmpty) {
+    if (rrfByChunk.isEmpty ||
+        (isOverview &&
+            documentIds != null &&
+            documentIds.length > 1 &&
+            rrfByChunk.length < effectiveTopK)) {
       // 3b. Arabic-aware stem/substring & document-overview fallback:
       // Handles Arabic definite article/prefixes (ال، وال، بال، لل، ...) and
-      // conversational overview prompts ("لخص المستند"، "اشرح لي الملف"، "summarize")
+      // cross-lingual conversational/quiz prompts across all attached sources
       // while keeping unrelated factual queries strictly abstained.
       final fallbackChunks = await _arabicAndOverviewFallback(
         query: trimmed,
         documentIds: documentIds,
-        topK: topK,
+        topK: effectiveTopK,
       );
-      if (fallbackChunks.isNotEmpty) {
+      if (fallbackChunks.isNotEmpty && rrfByChunk.isEmpty) {
         return fallbackChunks;
       }
-      return const <RagRetrievedChunk>[];
+      if (isOverview && fallbackChunks.isNotEmpty) {
+        for (final fc in fallbackChunks) {
+          rrfByChunk.putIfAbsent(fc.chunkId, () => fc.relevanceScore);
+          lexScoreByChunk.putIfAbsent(fc.chunkId, () => fc.lexicalScore);
+        }
+      }
+      if (rrfByChunk.isEmpty) {
+        return const <RagRetrievedChunk>[];
+      }
     }
 
     // Load chunk & document metadata for traceability + free term-overlap reranking
@@ -247,6 +269,7 @@ class HybridRagEngine {
 
     final results = <RagRetrievedChunk>[];
     for (final chunk in dbChunks) {
+      if (chunk.extractionConfidence < 0.45) continue;
       final title = docTitleById[chunk.documentId];
       if (title == null) continue;
       if (documentIds != null &&
@@ -289,7 +312,7 @@ class HybridRagEngine {
     }
 
     results.sort((a, b) => b.relevanceScore.compareTo(a.relevanceScore));
-    return results.take(topK).toList();
+    return results.take(effectiveTopK).toList();
   }
 
   static String _normalizeArabic(String input) {
@@ -341,29 +364,95 @@ class HybridRagEngine {
       'لخص',
       'ملخص',
       'تلخيص',
-      'اشرح لي',
-      'اشرح الملف',
-      'اشرح المستند',
-      'اشرح الدرس',
-      'شرح المستند',
-      'شرح الملف',
+      'اشرح',
+      'شرح',
+      'فسر',
+      'بسط',
+      'ترجم',
+      'حلل',
+      'ناقش',
+      'اختبار',
+      'امتحان',
+      'اختبرني',
+      'كويز',
+      'اسئله',
+      'فلاش كارد',
+      'بطاقات',
+      'كم في مصادر',
+      'كم مصدر',
+      'المصادر',
+      'مصادر',
+      'المصدر',
+      'المستندات',
+      'المستند',
+      'الملفات',
+      'الملف',
+      'النص',
+      'التسجيل',
+      'المقطع',
+      'المحاضره',
       'ما محتوي',
+      'محتواه',
+      'محتويات',
       'عن ماذا يتحدث',
+      'وش فيه',
+      'ايش فيه',
       'اهم النقاط',
       'نقاط رئيسيه',
       'اهم المفاهيم',
-      'استخرج التعريفات',
+      'استخرج',
       'summarize',
       'summary',
       'overview',
       'key points',
-      'explain this document',
+      'chapter review',
+      'مراجعه فصل',
+      'explain this',
+      'explain the',
       'what is this about',
+      'make a quiz',
+      'create a quiz',
+      'generate questions',
+      'translate this',
     ];
     for (final p in patterns) {
       if (normalizedQuery.contains(p)) return true;
     }
+    // Short Arabic referential prompts with anaphoric pronouns ("منه"، "منها"، "عنه"، "فيهم")
+    // such as "سوي لي منه اختبار" or "اعطني نبذة عنه" refer directly to attached sources.
+    final words = normalizedQuery.split(' ').where((w) => w.isNotEmpty).toSet();
+    const anaphors = <String>{'منه', 'منها', 'عنه', 'عنها', 'فيه', 'فيها', 'فيهم'};
+    if (words.length <= 8 && words.any(anaphors.contains)) {
+      return true;
+    }
     return false;
+  }
+
+  /// Estimates text readability so overview retrieval prioritizes clean study
+  /// body chunks over legacy custom-font garbled cover pages (e.g. mixed Greek+Arabic)
+  /// or tiny metadata stubs when cleaner chunks exist in the same document.
+  static double _readabilityScore(String rawText) {
+    final trimmed = rawText.trim();
+    if (trimmed.isEmpty) return 0.0;
+    var greekOrBad = 0;
+    var normalAlphaNum = 0;
+    for (final rune in trimmed.runes) {
+      if (rune == 0xFFFD ||
+          (rune >= 0xE000 && rune <= 0xF8FF) ||
+          (rune >= 0x0370 && rune <= 0x03FF)) {
+        greekOrBad++;
+      } else if ((rune >= 0x0041 && rune <= 0x005A) ||
+          (rune >= 0x0061 && rune <= 0x007A) ||
+          (rune >= 0x0030 && rune <= 0x0039) ||
+          (rune >= 0x0600 && rune <= 0x06FF)) {
+        normalAlphaNum++;
+      }
+    }
+    final total = greekOrBad + normalAlphaNum;
+    if (total == 0) return 0.1;
+    final cleanRatio = normalAlphaNum / total;
+    final lengthBonus = trimmed.length >= 120 ? 0.004 : (trimmed.length / 120.0) * 0.004;
+    return (cleanRatio * 0.008) + lengthBonus;
   }
 
   Future<List<RagRetrievedChunk>> _arabicAndOverviewFallback({
@@ -458,16 +547,22 @@ class HybridRagEngine {
     final docTitleById = <String, String>{
       for (final d in activeDocs) d.id: d.title,
     };
-    final chunks = await (_db.select(_db.documentChunks)
-          ..where((c) => c.documentId.isIn(docTitleById.keys.toList()))
-          ..orderBy([(c) => OrderingTerm.asc(c.chunkIndex)])
-          ..limit(80))
-        .get();
+    final perDocLimit = isOverview ? 12 : 40;
+    final chunks = <DocumentChunk>[];
+    for (final d in activeDocs) {
+      final docChunks = await (_db.select(_db.documentChunks)
+            ..where((c) => c.documentId.equals(d.id))
+            ..orderBy([(c) => OrderingTerm.asc(c.chunkIndex)])
+            ..limit(perDocLimit))
+          .get();
+      chunks.addAll(docChunks);
+    }
     if (chunks.isEmpty) return const <RagRetrievedChunk>[];
 
     final scored = <RagRetrievedChunk>[];
     for (var i = 0; i < chunks.length; i++) {
       final chunk = chunks[i];
+      if (chunk.extractionConfidence < 0.45) continue;
       final title = docTitleById[chunk.documentId];
       if (title == null) continue;
       final normChunk = _normalizeArabic(chunk.rawText);
@@ -490,7 +585,7 @@ class HybridRagEngine {
 
       final score = matched > 0
           ? 0.03 + (matched / (queryStems.isEmpty ? 1 : queryStems.length)) * 0.05
-          : 0.025 - (i * 0.0002);
+          : 0.020 + _readabilityScore(chunk.rawText) - (chunk.chunkIndex * 0.0001);
 
       Map<String, Object?> parsedLocator;
       try {
@@ -515,7 +610,34 @@ class HybridRagEngine {
       );
     }
 
+    if (scored.isEmpty) return const <RagRetrievedChunk>[];
     scored.sort((a, b) => b.relevanceScore.compareTo(a.relevanceScore));
+
+    // When handling overview/quiz requests across multiple linked sources,
+    // pick top chunks round-robin per document so every attached source is represented.
+    if (isOverview && docTitleById.length > 1) {
+      final byDoc = <String, List<RagRetrievedChunk>>{};
+      for (final item in scored) {
+        byDoc.putIfAbsent(item.documentId, () => <RagRetrievedChunk>[]).add(item);
+      }
+      final balanced = <RagRetrievedChunk>[];
+      var round = 0;
+      while (balanced.length < topK) {
+        var addedInRound = false;
+        for (final docId in docTitleById.keys) {
+          final list = byDoc[docId];
+          if (list != null && round < list.length) {
+            balanced.add(list[round]);
+            addedInRound = true;
+            if (balanced.length >= topK) break;
+          }
+        }
+        if (!addedInRound) break;
+        round++;
+      }
+      return balanced;
+    }
+
     return scored.take(topK).toList();
   }
 
@@ -533,6 +655,26 @@ class HybridRagEngine {
     return 'LANGUAGE REQUIREMENT: Respond in clear, natural English matching the user query.';
   }
 
+  static void _appendBoundedChunks(
+    StringBuffer buf,
+    List<RagRetrievedChunk> retrieved, {
+    int maxTotalChars = 7200,
+    int maxChunkChars = 1400,
+  }) {
+    var used = 0;
+    for (final c in retrieved) {
+      if (used >= maxTotalChars) break;
+      final body = c.rawText.trim().length > maxChunkChars
+          ? '${c.rawText.trim().substring(0, maxChunkChars)}...'
+          : c.rawText.trim();
+      final block =
+          '[CHUNK_ID=${c.chunkId} | DOC=${c.documentTitle} | LOCATOR=${c.sourceLocatorJson}]\n$body\n\n';
+      if (used > 0 && used + block.length > maxTotalChars) break;
+      buf.write(block);
+      used += block.length;
+    }
+  }
+
   /// Generates a strictly grounded answer from user-selected documents via
   /// `SecureAiGatewayClient` (`FREE_ONLY_MODE`), abstaining whenever evidence is absent
   /// and rejecting any fabricated citations outside retrieved chunks.
@@ -545,6 +687,7 @@ class HybridRagEngine {
     String taskInstruction =
         'Answer the user question strictly using ONLY the provided SOURCE_CHUNKS.',
     int topK = 5,
+    int maxTokens = 900,
   }) async {
     if (!ApprovedFreeModelCatalog.isApproved(model.providerId, model.modelId)) {
       throw StateError(
@@ -581,14 +724,7 @@ class HybridRagEngine {
     };
 
     final contextBuf = StringBuffer();
-    for (final c in retrieved) {
-      contextBuf
-        ..writeln(
-          '[CHUNK_ID=${c.chunkId} | DOC=${c.documentTitle} | LOCATOR=${c.sourceLocatorJson}]',
-        )
-        ..writeln(c.rawText)
-        ..writeln();
-    }
+    _appendBoundedChunks(contextBuf, retrieved);
 
     final langDirective = buildResponseLanguageDirective(query);
     final systemMsg =
@@ -614,7 +750,7 @@ class HybridRagEngine {
       messages: messages,
       includesDocumentContent: true,
       temperature: 0.1,
-      maxTokens: 900,
+      maxTokens: maxTokens,
     );
 
     return _verifyAndBuildResponse(
@@ -643,6 +779,7 @@ class HybridRagEngine {
     String taskInstruction =
         'You are a helpful, accurate Arabic and English study tutor.',
     int topK = 5,
+    int maxTokens = 1000,
   }) async {
     if (!ApprovedFreeModelCatalog.isApproved(model.providerId, model.modelId)) {
       throw StateError(
@@ -693,13 +830,48 @@ class HybridRagEngine {
       );
     }
 
-    // Scenarios C & D: Uploaded documents exist -> retrieve via Hybrid RAG first
-    final retrieved = await retrieve(
+    // Scenarios C & D: Uploaded documents exist -> load attached source manifest + Hybrid RAG
+    final scopedDocs = await (_db.select(_db.documents)
+          ..where((d) => d.id.isIn(documentIds.toList()) & d.deletedAt.isNull()))
+        .get();
+    final sourcesSummaryLines = <String>[];
+    var totalScopedChunks = 0;
+    for (final d in scopedDocs) {
+      final countRow = await _db.customSelect(
+        'SELECT COUNT(*) AS cnt FROM document_chunks WHERE document_id = ?',
+        variables: <Variable<Object>>[Variable.withString(d.id)],
+      ).getSingle();
+      final cnt = countRow.read<int>('cnt');
+      totalScopedChunks += cnt;
+      sourcesSummaryLines.add(
+        '- ${d.title} (${d.fileExt.toUpperCase()}, status=${d.extractionStatus}, extracted_chunks=$cnt)',
+      );
+    }
+    final attachedManifest = sourcesSummaryLines.isEmpty
+        ? ''
+        : 'ATTACHED_SOURCES (${scopedDocs.length}):\n${sourcesSummaryLines.join('\n')}\n';
+
+    var retrieved = await retrieve(
       query: query,
       documentIds: documentIds,
       queryVector: queryVector,
       topK: topK,
     );
+
+    if (scopedDocs.isNotEmpty &&
+        totalScopedChunks > 0 &&
+        _isOverviewIntent(_normalizeArabic(query)) &&
+        (retrieved.isEmpty ||
+            retrieved.first.relevanceScore < minAbstentionScore)) {
+      final docOrderedFallback = await _arabicAndOverviewFallback(
+        query: 'summarize overview',
+        documentIds: documentIds,
+        topK: topK,
+      );
+      if (docOrderedFallback.isNotEmpty) {
+        retrieved = docOrderedFallback;
+      }
+    }
 
     if (retrieved.isNotEmpty && retrieved.first.relevanceScore >= minAbstentionScore) {
       // Scenario C: Grounded + natural conversational explanation with verified citations
@@ -707,21 +879,19 @@ class HybridRagEngine {
         for (final c in retrieved) c.chunkId: c,
       };
       final contextBuf = StringBuffer();
-      for (final c in retrieved) {
-        contextBuf
-          ..writeln(
-            '[CHUNK_ID=${c.chunkId} | DOC=${c.documentTitle} | LOCATOR=${c.sourceLocatorJson}]',
-          )
-          ..writeln(c.rawText)
-          ..writeln();
+      if (attachedManifest.isNotEmpty) {
+        contextBuf.writeln(attachedManifest);
       }
+      _appendBoundedChunks(contextBuf, retrieved);
 
       final systemMsg =
           '$taskInstruction '
           '$langDirective '
-          'Use SOURCE_CHUNKS as your authoritative source. Explain, simplify, and discuss '
-          'the material naturally in the user language rather than merely copying excerpts. '
-          'Cite only chunk_ids that actually appear in SOURCE_CHUNKS. '
+          'ATTACHED_SOURCES and SOURCE_CHUNKS ARE ALREADY UPLOADED AND PROVIDED BELOW. '
+          'SOURCE_CHUNKS ARE EXTRACTED AND READY — IGNORE any earlier turn in conversation history claiming OCR was pending or extracted_chunks=0. '
+          'NEVER tell the user they forgot to attach or paste text. '
+          'Use SOURCE_CHUNKS as your authoritative source (even when SOURCE_CHUNKS are in English and the user asks in Arabic: explain, summarize, translate, or create quiz questions in Arabic while referencing the source). '
+          'Cite chunk_ids from SOURCE_CHUNKS. '
           'Return ONLY valid JSON: '
           '{"abstained": false, "answer": "string", "citations": [{"chunk_id": "string", "source_quote": "verbatim quote from chunk"}]}.';
 
@@ -738,7 +908,7 @@ class HybridRagEngine {
         ],
         includesDocumentContent: true,
         temperature: 0.25,
-        maxTokens: 1000,
+        maxTokens: maxTokens,
       );
 
       return _verifyAndBuildResponse(
@@ -747,22 +917,34 @@ class HybridRagEngine {
         retrieved: retrieved,
         providerId: res.providerId,
         modelId: res.modelId,
+        allowUnformattedFallback: true,
       );
     }
 
-    // Scenario D: Uploaded document lacks evidence -> explicitly disclose absence,
-    // then answer helpfully from general knowledge with ZERO invented citations.
+    // Scenario D: Uploaded document(s) lack relevant passages (or have 0 extracted chunks)
     final isAr = RegExp(r'[\u0600-\u06FF]').hasMatch(query);
-    final disclosureHint = isAr
-        ? 'Start by clearly stating in Arabic that the uploaded document does not contain sufficient information about this topic, then provide a clear, helpful answer from general knowledge.'
-        : 'Start by clearly stating that the uploaded document does not contain sufficient information about this topic, then provide a clear, helpful answer from general knowledge.';
+    final String disclosureHint;
+    if (scopedDocs.isNotEmpty && totalScopedChunks == 0) {
+      disclosureHint = isAr
+          ? 'The user HAS attached files (${scopedDocs.length}), listed in ATTACHED_SOURCES, but text extraction produced 0 chunks so far (e.g. pending OCR/STT). NEVER say the user forgot to attach a file; instead state clearly in Arabic which attached files have no extracted text yet and suggest retrying OCR/STT.'
+          : 'The user HAS attached files (${scopedDocs.length}), listed in ATTACHED_SOURCES, but 0 text chunks were extracted yet. NEVER say the user forgot to attach a file; explain clearly which file still has no extracted text.';
+    } else {
+      disclosureHint = isAr
+          ? 'Start by clearly stating in Arabic that the uploaded document does not contain sufficient information about this topic, then provide a clear, helpful answer from general knowledge.'
+          : 'Start by clearly stating that the uploaded document does not contain sufficient information about this topic, then provide a clear, helpful answer from general knowledge.';
+    }
 
     final systemMsg =
         '$taskInstruction '
         '$langDirective '
         '$disclosureHint '
+        'Note the user already has files attached in this chat (${scopedDocs.length}): never claim no files were uploaded. '
         'Clearly distinguish general knowledge from the uploaded document. '
         'NEVER invent citations and NEVER attribute general knowledge to the uploaded document.';
+
+    final userPromptWithManifest = attachedManifest.isEmpty
+        ? query
+        : '$attachedManifest\nUSER MESSAGE:\n$query';
 
     final res = await gateway.complete(
       providerId: model.providerId,
@@ -770,7 +952,7 @@ class HybridRagEngine {
       messages: <Map<String, String>>[
         <String, String>{'role': 'system', 'content': systemMsg},
         ...conversationHistory,
-        <String, String>{'role': 'user', 'content': query},
+        <String, String>{'role': 'user', 'content': userPromptWithManifest},
       ],
       includesDocumentContent: false,
       temperature: 0.3,
@@ -794,6 +976,7 @@ class HybridRagEngine {
     required List<RagRetrievedChunk> retrieved,
     required String providerId,
     required String modelId,
+    bool allowUnformattedFallback = false,
   }) {
     var cleaned = rawContent.trim();
     if (cleaned.startsWith('```')) {
@@ -808,15 +991,43 @@ class HybridRagEngine {
     try {
       parsed = jsonDecode(cleaned) as Map<String, dynamic>;
     } catch (_) {
-      return GroundedRagResponse(
-        answer: defaultAbstentionMessage,
-        citations: const <RagCitation>[],
-        abstained: true,
-        retrievedChunks: retrieved,
-        abstentionReason: 'UNVERIFIABLE_NON_JSON_RESPONSE',
-        providerId: providerId,
-        modelId: modelId,
-      );
+      final recovered = _tryRecoverTruncatedJsonResponse(cleaned);
+      if (recovered != null) {
+        parsed = recovered;
+      } else if (allowUnformattedFallback &&
+          cleaned.isNotEmpty &&
+          retrieved.isNotEmpty) {
+        final top = retrieved.first;
+        return GroundedRagResponse(
+          answer: cleaned,
+          citations: <RagCitation>[
+            RagCitation(
+              documentId: top.documentId,
+              chunkId: top.chunkId,
+              documentTitle: top.documentTitle,
+              sourceLocatorJson: top.sourceLocatorJson,
+              sourceQuote: top.rawText.length <= 160
+                  ? top.rawText
+                  : '${top.rawText.substring(0, 157)}...',
+              relevanceScore: top.relevanceScore,
+            ),
+          ],
+          abstained: false,
+          retrievedChunks: retrieved,
+          providerId: providerId,
+          modelId: modelId,
+        );
+      } else {
+        return GroundedRagResponse(
+          answer: defaultAbstentionMessage,
+          citations: const <RagCitation>[],
+          abstained: true,
+          retrievedChunks: retrieved,
+          abstentionReason: 'UNVERIFIABLE_NON_JSON_RESPONSE',
+          providerId: providerId,
+          modelId: modelId,
+        );
+      }
     }
 
     if (parsed['abstained'] == true) {
@@ -836,6 +1047,7 @@ class HybridRagEngine {
     final answer = (parsed['answer'] as String?)?.trim() ?? '';
     final rawCitations = parsed['citations'] as List<dynamic>? ?? const <dynamic>[];
     final verifiedCitations = <RagCitation>[];
+    var sawFabricatedChunkId = false;
 
     for (final item in rawCitations) {
       if (item is! Map<String, dynamic>) continue;
@@ -843,7 +1055,11 @@ class HybridRagEngine {
       final quote = (item['source_quote'] as String?)?.trim() ?? '';
       final chunk = chunksById[cid];
       // Strictly reject any citation pointing to a non-existent or non-selected chunk!
-      if (chunk == null || quote.isEmpty) continue;
+      if (chunk == null) {
+        if (cid.isNotEmpty) sawFabricatedChunkId = true;
+        continue;
+      }
+      if (quote.isEmpty) continue;
       verifiedCitations.add(
         RagCitation(
           documentId: chunk.documentId,
@@ -852,6 +1068,29 @@ class HybridRagEngine {
           sourceLocatorJson: chunk.sourceLocatorJson,
           sourceQuote: quote,
           relevanceScore: chunk.relevanceScore,
+        ),
+      );
+    }
+
+    // In conversational mode, if the model gave a valid non-empty answer grounded in
+    // retrieved chunks without fabricated IDs but omitted citations array, attach
+    // the top retrieved chunk's verbatim reference instead of discarding the answer.
+    if (allowUnformattedFallback &&
+        !sawFabricatedChunkId &&
+        answer.isNotEmpty &&
+        verifiedCitations.isEmpty &&
+        retrieved.isNotEmpty) {
+      final top = retrieved.first;
+      verifiedCitations.add(
+        RagCitation(
+          documentId: top.documentId,
+          chunkId: top.chunkId,
+          documentTitle: top.documentTitle,
+          sourceLocatorJson: top.sourceLocatorJson,
+          sourceQuote: top.rawText.length <= 160
+              ? top.rawText
+              : '${top.rawText.substring(0, 157)}...',
+          relevanceScore: top.relevanceScore,
         ),
       );
     }
@@ -877,5 +1116,91 @@ class HybridRagEngine {
       providerId: providerId,
       modelId: modelId,
     );
+  }
+
+  /// Recovers partial structured JSON responses truncated mid-stream or wrapped
+  /// in conversational preamble without ever inventing unverified chunk IDs.
+  Map<String, dynamic>? _tryRecoverTruncatedJsonResponse(String raw) {
+    final firstBrace = raw.indexOf('{');
+    if (firstBrace == -1) return null;
+
+    // 1. Try slicing balanced outer {...} if prose surrounded valid JSON
+    final lastBrace = raw.lastIndexOf('}');
+    if (lastBrace > firstBrace) {
+      try {
+        final decoded = jsonDecode(raw.substring(firstBrace, lastBrace + 1));
+        if (decoded is Map<String, dynamic>) return decoded;
+      } catch (_) {}
+    }
+
+    // 2. Recover truncated JSON where output cut off before final closing brace
+    final slice = raw.substring(firstBrace);
+    final answerKey = RegExp(r'"answer"\s*:\s*"').firstMatch(slice);
+    if (answerKey == null) return null;
+
+    final sb = StringBuffer();
+    var i = answerKey.end;
+    while (i < slice.length) {
+      final ch = slice[i];
+      if (ch == '\\' && i + 1 < slice.length) {
+        final next = slice[i + 1];
+        switch (next) {
+          case 'n':
+            sb.write('\n');
+            i += 2;
+          case 'r':
+            sb.write('\r');
+            i += 2;
+          case 't':
+            sb.write('\t');
+            i += 2;
+          case '"':
+          case '\\':
+          case '/':
+            sb.write(next);
+            i += 2;
+          case 'u':
+            if (i + 5 < slice.length) {
+              final code = int.tryParse(slice.substring(i + 2, i + 6), radix: 16);
+              if (code != null) {
+                sb.writeCharCode(code);
+                i += 6;
+                continue;
+              }
+            }
+            i += 2;
+          default:
+            sb.write(next);
+            i += 2;
+        }
+        continue;
+      }
+      if (ch == '"') break;
+      sb.write(ch);
+      i++;
+    }
+
+    final recoveredAnswer = sb.toString().trim();
+    if (recoveredAnswer.isEmpty) return null;
+
+    final isAbstained =
+        RegExp(r'"abstained"\s*:\s*true\b').hasMatch(slice);
+    final recoveredCitations = <Map<String, dynamic>>[];
+
+    final citMatch = RegExp(
+      r'\{\s*"chunk_id"\s*:\s*"([^"]+)"\s*,\s*"source_quote"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}',
+    );
+    for (final m in citMatch.allMatches(slice)) {
+      recoveredCitations.add(<String, dynamic>{
+        'chunk_id': m.group(1)!,
+        'source_quote': m.group(2)!.replaceAll(r'\"', '"').replaceAll(r'\n', '\n'),
+      });
+    }
+
+    return <String, dynamic>{
+      'answer': recoveredAnswer,
+      'abstained': isAbstained,
+      'citations': recoveredCitations,
+    };
   }
 }

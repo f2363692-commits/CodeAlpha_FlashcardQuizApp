@@ -13692,6 +13692,30 @@ class $ChatConversationsTable extends ChatConversations
         requiredDuringInsert: false,
         defaultValue: const Constant('[]'),
       );
+  static const VerificationMeta _professorConfigJsonMeta =
+      const VerificationMeta('professorConfigJson');
+  @override
+  late final GeneratedColumn<String> professorConfigJson =
+      GeneratedColumn<String>(
+        'professor_config_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
+  static const VerificationMeta _learningMemoryJsonMeta =
+      const VerificationMeta('learningMemoryJson');
+  @override
+  late final GeneratedColumn<String> learningMemoryJson =
+      GeneratedColumn<String>(
+        'learning_memory_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
   static const VerificationMeta _providerIdMeta = const VerificationMeta(
     'providerId',
   );
@@ -13753,6 +13777,8 @@ class $ChatConversationsTable extends ChatConversations
     title,
     sessionType,
     selectedDocumentIdsJson,
+    professorConfigJson,
+    learningMemoryJson,
     providerId,
     modelId,
     createdAt,
@@ -13799,6 +13825,24 @@ class $ChatConversationsTable extends ChatConversations
         selectedDocumentIdsJson.isAcceptableOrUnknown(
           data['selected_document_ids_json']!,
           _selectedDocumentIdsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('professor_config_json')) {
+      context.handle(
+        _professorConfigJsonMeta,
+        professorConfigJson.isAcceptableOrUnknown(
+          data['professor_config_json']!,
+          _professorConfigJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('learning_memory_json')) {
+      context.handle(
+        _learningMemoryJsonMeta,
+        learningMemoryJson.isAcceptableOrUnknown(
+          data['learning_memory_json']!,
+          _learningMemoryJsonMeta,
         ),
       );
     }
@@ -13865,6 +13909,14 @@ class $ChatConversationsTable extends ChatConversations
         DriftSqlType.string,
         data['${effectivePrefix}selected_document_ids_json'],
       )!,
+      professorConfigJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}professor_config_json'],
+      )!,
+      learningMemoryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}learning_memory_json'],
+      )!,
       providerId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}provider_id'],
@@ -13900,6 +13952,8 @@ class ChatConversation extends DataClass
   final String title;
   final String sessionType;
   final String selectedDocumentIdsJson;
+  final String professorConfigJson;
+  final String learningMemoryJson;
   final String providerId;
   final String modelId;
   final int createdAt;
@@ -13910,6 +13964,8 @@ class ChatConversation extends DataClass
     required this.title,
     required this.sessionType,
     required this.selectedDocumentIdsJson,
+    required this.professorConfigJson,
+    required this.learningMemoryJson,
     required this.providerId,
     required this.modelId,
     required this.createdAt,
@@ -13925,6 +13981,8 @@ class ChatConversation extends DataClass
     map['selected_document_ids_json'] = Variable<String>(
       selectedDocumentIdsJson,
     );
+    map['professor_config_json'] = Variable<String>(professorConfigJson);
+    map['learning_memory_json'] = Variable<String>(learningMemoryJson);
     map['provider_id'] = Variable<String>(providerId);
     map['model_id'] = Variable<String>(modelId);
     map['created_at'] = Variable<int>(createdAt);
@@ -13941,6 +13999,8 @@ class ChatConversation extends DataClass
       title: Value(title),
       sessionType: Value(sessionType),
       selectedDocumentIdsJson: Value(selectedDocumentIdsJson),
+      professorConfigJson: Value(professorConfigJson),
+      learningMemoryJson: Value(learningMemoryJson),
       providerId: Value(providerId),
       modelId: Value(modelId),
       createdAt: Value(createdAt),
@@ -13963,6 +14023,12 @@ class ChatConversation extends DataClass
       selectedDocumentIdsJson: serializer.fromJson<String>(
         json['selectedDocumentIdsJson'],
       ),
+      professorConfigJson: serializer.fromJson<String>(
+        json['professorConfigJson'],
+      ),
+      learningMemoryJson: serializer.fromJson<String>(
+        json['learningMemoryJson'],
+      ),
       providerId: serializer.fromJson<String>(json['providerId']),
       modelId: serializer.fromJson<String>(json['modelId']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -13980,6 +14046,8 @@ class ChatConversation extends DataClass
       'selectedDocumentIdsJson': serializer.toJson<String>(
         selectedDocumentIdsJson,
       ),
+      'professorConfigJson': serializer.toJson<String>(professorConfigJson),
+      'learningMemoryJson': serializer.toJson<String>(learningMemoryJson),
       'providerId': serializer.toJson<String>(providerId),
       'modelId': serializer.toJson<String>(modelId),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -13993,6 +14061,8 @@ class ChatConversation extends DataClass
     String? title,
     String? sessionType,
     String? selectedDocumentIdsJson,
+    String? professorConfigJson,
+    String? learningMemoryJson,
     String? providerId,
     String? modelId,
     int? createdAt,
@@ -14004,6 +14074,8 @@ class ChatConversation extends DataClass
     sessionType: sessionType ?? this.sessionType,
     selectedDocumentIdsJson:
         selectedDocumentIdsJson ?? this.selectedDocumentIdsJson,
+    professorConfigJson: professorConfigJson ?? this.professorConfigJson,
+    learningMemoryJson: learningMemoryJson ?? this.learningMemoryJson,
     providerId: providerId ?? this.providerId,
     modelId: modelId ?? this.modelId,
     createdAt: createdAt ?? this.createdAt,
@@ -14020,6 +14092,12 @@ class ChatConversation extends DataClass
       selectedDocumentIdsJson: data.selectedDocumentIdsJson.present
           ? data.selectedDocumentIdsJson.value
           : this.selectedDocumentIdsJson,
+      professorConfigJson: data.professorConfigJson.present
+          ? data.professorConfigJson.value
+          : this.professorConfigJson,
+      learningMemoryJson: data.learningMemoryJson.present
+          ? data.learningMemoryJson.value
+          : this.learningMemoryJson,
       providerId: data.providerId.present
           ? data.providerId.value
           : this.providerId,
@@ -14037,6 +14115,8 @@ class ChatConversation extends DataClass
           ..write('title: $title, ')
           ..write('sessionType: $sessionType, ')
           ..write('selectedDocumentIdsJson: $selectedDocumentIdsJson, ')
+          ..write('professorConfigJson: $professorConfigJson, ')
+          ..write('learningMemoryJson: $learningMemoryJson, ')
           ..write('providerId: $providerId, ')
           ..write('modelId: $modelId, ')
           ..write('createdAt: $createdAt, ')
@@ -14052,6 +14132,8 @@ class ChatConversation extends DataClass
     title,
     sessionType,
     selectedDocumentIdsJson,
+    professorConfigJson,
+    learningMemoryJson,
     providerId,
     modelId,
     createdAt,
@@ -14066,6 +14148,8 @@ class ChatConversation extends DataClass
           other.title == this.title &&
           other.sessionType == this.sessionType &&
           other.selectedDocumentIdsJson == this.selectedDocumentIdsJson &&
+          other.professorConfigJson == this.professorConfigJson &&
+          other.learningMemoryJson == this.learningMemoryJson &&
           other.providerId == this.providerId &&
           other.modelId == this.modelId &&
           other.createdAt == this.createdAt &&
@@ -14078,6 +14162,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
   final Value<String> title;
   final Value<String> sessionType;
   final Value<String> selectedDocumentIdsJson;
+  final Value<String> professorConfigJson;
+  final Value<String> learningMemoryJson;
   final Value<String> providerId;
   final Value<String> modelId;
   final Value<int> createdAt;
@@ -14089,6 +14175,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
     this.title = const Value.absent(),
     this.sessionType = const Value.absent(),
     this.selectedDocumentIdsJson = const Value.absent(),
+    this.professorConfigJson = const Value.absent(),
+    this.learningMemoryJson = const Value.absent(),
     this.providerId = const Value.absent(),
     this.modelId = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -14101,6 +14189,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
     required String title,
     this.sessionType = const Value.absent(),
     this.selectedDocumentIdsJson = const Value.absent(),
+    this.professorConfigJson = const Value.absent(),
+    this.learningMemoryJson = const Value.absent(),
     required String providerId,
     required String modelId,
     required int createdAt,
@@ -14118,6 +14208,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
     Expression<String>? title,
     Expression<String>? sessionType,
     Expression<String>? selectedDocumentIdsJson,
+    Expression<String>? professorConfigJson,
+    Expression<String>? learningMemoryJson,
     Expression<String>? providerId,
     Expression<String>? modelId,
     Expression<int>? createdAt,
@@ -14131,6 +14223,10 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
       if (sessionType != null) 'session_type': sessionType,
       if (selectedDocumentIdsJson != null)
         'selected_document_ids_json': selectedDocumentIdsJson,
+      if (professorConfigJson != null)
+        'professor_config_json': professorConfigJson,
+      if (learningMemoryJson != null)
+        'learning_memory_json': learningMemoryJson,
       if (providerId != null) 'provider_id': providerId,
       if (modelId != null) 'model_id': modelId,
       if (createdAt != null) 'created_at': createdAt,
@@ -14145,6 +14241,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
     Value<String>? title,
     Value<String>? sessionType,
     Value<String>? selectedDocumentIdsJson,
+    Value<String>? professorConfigJson,
+    Value<String>? learningMemoryJson,
     Value<String>? providerId,
     Value<String>? modelId,
     Value<int>? createdAt,
@@ -14158,6 +14256,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
       sessionType: sessionType ?? this.sessionType,
       selectedDocumentIdsJson:
           selectedDocumentIdsJson ?? this.selectedDocumentIdsJson,
+      professorConfigJson: professorConfigJson ?? this.professorConfigJson,
+      learningMemoryJson: learningMemoryJson ?? this.learningMemoryJson,
       providerId: providerId ?? this.providerId,
       modelId: modelId ?? this.modelId,
       createdAt: createdAt ?? this.createdAt,
@@ -14183,6 +14283,14 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
       map['selected_document_ids_json'] = Variable<String>(
         selectedDocumentIdsJson.value,
       );
+    }
+    if (professorConfigJson.present) {
+      map['professor_config_json'] = Variable<String>(
+        professorConfigJson.value,
+      );
+    }
+    if (learningMemoryJson.present) {
+      map['learning_memory_json'] = Variable<String>(learningMemoryJson.value);
     }
     if (providerId.present) {
       map['provider_id'] = Variable<String>(providerId.value);
@@ -14212,6 +14320,8 @@ class ChatConversationsCompanion extends UpdateCompanion<ChatConversation> {
           ..write('title: $title, ')
           ..write('sessionType: $sessionType, ')
           ..write('selectedDocumentIdsJson: $selectedDocumentIdsJson, ')
+          ..write('professorConfigJson: $professorConfigJson, ')
+          ..write('learningMemoryJson: $learningMemoryJson, ')
           ..write('providerId: $providerId, ')
           ..write('modelId: $modelId, ')
           ..write('createdAt: $createdAt, ')
@@ -15076,6 +15186,41 @@ class $InteractiveQuizzesTable extends InteractiveQuizzes
       'REFERENCES documents (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _sourceIdsJsonMeta = const VerificationMeta(
+    'sourceIdsJson',
+  );
+  @override
+  late final GeneratedColumn<String> sourceIdsJson = GeneratedColumn<String>(
+    'source_ids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _quizConfigJsonMeta = const VerificationMeta(
+    'quizConfigJson',
+  );
+  @override
+  late final GeneratedColumn<String> quizConfigJson = GeneratedColumn<String>(
+    'quiz_config_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _limitedSourceWarningMeta =
+      const VerificationMeta('limitedSourceWarning');
+  @override
+  late final GeneratedColumn<String> limitedSourceWarning =
+      GeneratedColumn<String>(
+        'limited_source_warning',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _difficultyMeta = const VerificationMeta(
     'difficulty',
   );
@@ -15130,6 +15275,9 @@ class $InteractiveQuizzesTable extends InteractiveQuizzes
     id,
     title,
     sourceDocumentId,
+    sourceIdsJson,
+    quizConfigJson,
+    limitedSourceWarning,
     difficulty,
     timerSeconds,
     isRemediation,
@@ -15166,6 +15314,33 @@ class $InteractiveQuizzesTable extends InteractiveQuizzes
         sourceDocumentId.isAcceptableOrUnknown(
           data['source_document_id']!,
           _sourceDocumentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_ids_json')) {
+      context.handle(
+        _sourceIdsJsonMeta,
+        sourceIdsJson.isAcceptableOrUnknown(
+          data['source_ids_json']!,
+          _sourceIdsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quiz_config_json')) {
+      context.handle(
+        _quizConfigJsonMeta,
+        quizConfigJson.isAcceptableOrUnknown(
+          data['quiz_config_json']!,
+          _quizConfigJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('limited_source_warning')) {
+      context.handle(
+        _limitedSourceWarningMeta,
+        limitedSourceWarning.isAcceptableOrUnknown(
+          data['limited_source_warning']!,
+          _limitedSourceWarningMeta,
         ),
       );
     }
@@ -15222,6 +15397,18 @@ class $InteractiveQuizzesTable extends InteractiveQuizzes
         DriftSqlType.string,
         data['${effectivePrefix}source_document_id'],
       ),
+      sourceIdsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_ids_json'],
+      )!,
+      quizConfigJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quiz_config_json'],
+      )!,
+      limitedSourceWarning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}limited_source_warning'],
+      ),
       difficulty: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}difficulty'],
@@ -15252,6 +15439,9 @@ class InteractiveQuizze extends DataClass
   final String id;
   final String title;
   final String? sourceDocumentId;
+  final String sourceIdsJson;
+  final String quizConfigJson;
+  final String? limitedSourceWarning;
   final String difficulty;
   final int? timerSeconds;
   final bool isRemediation;
@@ -15260,6 +15450,9 @@ class InteractiveQuizze extends DataClass
     required this.id,
     required this.title,
     this.sourceDocumentId,
+    required this.sourceIdsJson,
+    required this.quizConfigJson,
+    this.limitedSourceWarning,
     required this.difficulty,
     this.timerSeconds,
     required this.isRemediation,
@@ -15272,6 +15465,11 @@ class InteractiveQuizze extends DataClass
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || sourceDocumentId != null) {
       map['source_document_id'] = Variable<String>(sourceDocumentId);
+    }
+    map['source_ids_json'] = Variable<String>(sourceIdsJson);
+    map['quiz_config_json'] = Variable<String>(quizConfigJson);
+    if (!nullToAbsent || limitedSourceWarning != null) {
+      map['limited_source_warning'] = Variable<String>(limitedSourceWarning);
     }
     map['difficulty'] = Variable<String>(difficulty);
     if (!nullToAbsent || timerSeconds != null) {
@@ -15289,6 +15487,11 @@ class InteractiveQuizze extends DataClass
       sourceDocumentId: sourceDocumentId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceDocumentId),
+      sourceIdsJson: Value(sourceIdsJson),
+      quizConfigJson: Value(quizConfigJson),
+      limitedSourceWarning: limitedSourceWarning == null && nullToAbsent
+          ? const Value.absent()
+          : Value(limitedSourceWarning),
       difficulty: Value(difficulty),
       timerSeconds: timerSeconds == null && nullToAbsent
           ? const Value.absent()
@@ -15307,6 +15510,11 @@ class InteractiveQuizze extends DataClass
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       sourceDocumentId: serializer.fromJson<String?>(json['sourceDocumentId']),
+      sourceIdsJson: serializer.fromJson<String>(json['sourceIdsJson']),
+      quizConfigJson: serializer.fromJson<String>(json['quizConfigJson']),
+      limitedSourceWarning: serializer.fromJson<String?>(
+        json['limitedSourceWarning'],
+      ),
       difficulty: serializer.fromJson<String>(json['difficulty']),
       timerSeconds: serializer.fromJson<int?>(json['timerSeconds']),
       isRemediation: serializer.fromJson<bool>(json['isRemediation']),
@@ -15320,6 +15528,9 @@ class InteractiveQuizze extends DataClass
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'sourceDocumentId': serializer.toJson<String?>(sourceDocumentId),
+      'sourceIdsJson': serializer.toJson<String>(sourceIdsJson),
+      'quizConfigJson': serializer.toJson<String>(quizConfigJson),
+      'limitedSourceWarning': serializer.toJson<String?>(limitedSourceWarning),
       'difficulty': serializer.toJson<String>(difficulty),
       'timerSeconds': serializer.toJson<int?>(timerSeconds),
       'isRemediation': serializer.toJson<bool>(isRemediation),
@@ -15331,6 +15542,9 @@ class InteractiveQuizze extends DataClass
     String? id,
     String? title,
     Value<String?> sourceDocumentId = const Value.absent(),
+    String? sourceIdsJson,
+    String? quizConfigJson,
+    Value<String?> limitedSourceWarning = const Value.absent(),
     String? difficulty,
     Value<int?> timerSeconds = const Value.absent(),
     bool? isRemediation,
@@ -15341,6 +15555,11 @@ class InteractiveQuizze extends DataClass
     sourceDocumentId: sourceDocumentId.present
         ? sourceDocumentId.value
         : this.sourceDocumentId,
+    sourceIdsJson: sourceIdsJson ?? this.sourceIdsJson,
+    quizConfigJson: quizConfigJson ?? this.quizConfigJson,
+    limitedSourceWarning: limitedSourceWarning.present
+        ? limitedSourceWarning.value
+        : this.limitedSourceWarning,
     difficulty: difficulty ?? this.difficulty,
     timerSeconds: timerSeconds.present ? timerSeconds.value : this.timerSeconds,
     isRemediation: isRemediation ?? this.isRemediation,
@@ -15353,6 +15572,15 @@ class InteractiveQuizze extends DataClass
       sourceDocumentId: data.sourceDocumentId.present
           ? data.sourceDocumentId.value
           : this.sourceDocumentId,
+      sourceIdsJson: data.sourceIdsJson.present
+          ? data.sourceIdsJson.value
+          : this.sourceIdsJson,
+      quizConfigJson: data.quizConfigJson.present
+          ? data.quizConfigJson.value
+          : this.quizConfigJson,
+      limitedSourceWarning: data.limitedSourceWarning.present
+          ? data.limitedSourceWarning.value
+          : this.limitedSourceWarning,
       difficulty: data.difficulty.present
           ? data.difficulty.value
           : this.difficulty,
@@ -15372,6 +15600,9 @@ class InteractiveQuizze extends DataClass
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('sourceIdsJson: $sourceIdsJson, ')
+          ..write('quizConfigJson: $quizConfigJson, ')
+          ..write('limitedSourceWarning: $limitedSourceWarning, ')
           ..write('difficulty: $difficulty, ')
           ..write('timerSeconds: $timerSeconds, ')
           ..write('isRemediation: $isRemediation, ')
@@ -15385,6 +15616,9 @@ class InteractiveQuizze extends DataClass
     id,
     title,
     sourceDocumentId,
+    sourceIdsJson,
+    quizConfigJson,
+    limitedSourceWarning,
     difficulty,
     timerSeconds,
     isRemediation,
@@ -15397,6 +15631,9 @@ class InteractiveQuizze extends DataClass
           other.id == this.id &&
           other.title == this.title &&
           other.sourceDocumentId == this.sourceDocumentId &&
+          other.sourceIdsJson == this.sourceIdsJson &&
+          other.quizConfigJson == this.quizConfigJson &&
+          other.limitedSourceWarning == this.limitedSourceWarning &&
           other.difficulty == this.difficulty &&
           other.timerSeconds == this.timerSeconds &&
           other.isRemediation == this.isRemediation &&
@@ -15407,6 +15644,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
   final Value<String> id;
   final Value<String> title;
   final Value<String?> sourceDocumentId;
+  final Value<String> sourceIdsJson;
+  final Value<String> quizConfigJson;
+  final Value<String?> limitedSourceWarning;
   final Value<String> difficulty;
   final Value<int?> timerSeconds;
   final Value<bool> isRemediation;
@@ -15416,6 +15656,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.sourceDocumentId = const Value.absent(),
+    this.sourceIdsJson = const Value.absent(),
+    this.quizConfigJson = const Value.absent(),
+    this.limitedSourceWarning = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.timerSeconds = const Value.absent(),
     this.isRemediation = const Value.absent(),
@@ -15426,6 +15669,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
     required String id,
     required String title,
     this.sourceDocumentId = const Value.absent(),
+    this.sourceIdsJson = const Value.absent(),
+    this.quizConfigJson = const Value.absent(),
+    this.limitedSourceWarning = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.timerSeconds = const Value.absent(),
     this.isRemediation = const Value.absent(),
@@ -15438,6 +15684,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? sourceDocumentId,
+    Expression<String>? sourceIdsJson,
+    Expression<String>? quizConfigJson,
+    Expression<String>? limitedSourceWarning,
     Expression<String>? difficulty,
     Expression<int>? timerSeconds,
     Expression<bool>? isRemediation,
@@ -15448,6 +15697,10 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (sourceDocumentId != null) 'source_document_id': sourceDocumentId,
+      if (sourceIdsJson != null) 'source_ids_json': sourceIdsJson,
+      if (quizConfigJson != null) 'quiz_config_json': quizConfigJson,
+      if (limitedSourceWarning != null)
+        'limited_source_warning': limitedSourceWarning,
       if (difficulty != null) 'difficulty': difficulty,
       if (timerSeconds != null) 'timer_seconds': timerSeconds,
       if (isRemediation != null) 'is_remediation': isRemediation,
@@ -15460,6 +15713,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
     Value<String>? id,
     Value<String>? title,
     Value<String?>? sourceDocumentId,
+    Value<String>? sourceIdsJson,
+    Value<String>? quizConfigJson,
+    Value<String?>? limitedSourceWarning,
     Value<String>? difficulty,
     Value<int?>? timerSeconds,
     Value<bool>? isRemediation,
@@ -15470,6 +15726,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
       id: id ?? this.id,
       title: title ?? this.title,
       sourceDocumentId: sourceDocumentId ?? this.sourceDocumentId,
+      sourceIdsJson: sourceIdsJson ?? this.sourceIdsJson,
+      quizConfigJson: quizConfigJson ?? this.quizConfigJson,
+      limitedSourceWarning: limitedSourceWarning ?? this.limitedSourceWarning,
       difficulty: difficulty ?? this.difficulty,
       timerSeconds: timerSeconds ?? this.timerSeconds,
       isRemediation: isRemediation ?? this.isRemediation,
@@ -15489,6 +15748,17 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
     }
     if (sourceDocumentId.present) {
       map['source_document_id'] = Variable<String>(sourceDocumentId.value);
+    }
+    if (sourceIdsJson.present) {
+      map['source_ids_json'] = Variable<String>(sourceIdsJson.value);
+    }
+    if (quizConfigJson.present) {
+      map['quiz_config_json'] = Variable<String>(quizConfigJson.value);
+    }
+    if (limitedSourceWarning.present) {
+      map['limited_source_warning'] = Variable<String>(
+        limitedSourceWarning.value,
+      );
     }
     if (difficulty.present) {
       map['difficulty'] = Variable<String>(difficulty.value);
@@ -15514,6 +15784,9 @@ class InteractiveQuizzesCompanion extends UpdateCompanion<InteractiveQuizze> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('sourceIdsJson: $sourceIdsJson, ')
+          ..write('quizConfigJson: $quizConfigJson, ')
+          ..write('limitedSourceWarning: $limitedSourceWarning, ')
           ..write('difficulty: $difficulty, ')
           ..write('timerSeconds: $timerSeconds, ')
           ..write('isRemediation: $isRemediation, ')
@@ -15629,6 +15902,40 @@ class $QuizQuestionsTable extends QuizQuestions
     requiredDuringInsert: false,
     defaultValue: const Constant('medium'),
   );
+  static const VerificationMeta _canonicalKeyMeta = const VerificationMeta(
+    'canonicalKey',
+  );
+  @override
+  late final GeneratedColumn<String> canonicalKey = GeneratedColumn<String>(
+    'canonical_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _contentFingerprintMeta =
+      const VerificationMeta('contentFingerprint');
+  @override
+  late final GeneratedColumn<String> contentFingerprint =
+      GeneratedColumn<String>(
+        'content_fingerprint',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
+  @override
+  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
+    'topic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('General'),
+  );
   static const VerificationMeta _sourceDocumentIdMeta = const VerificationMeta(
     'sourceDocumentId',
   );
@@ -15674,6 +15981,9 @@ class $QuizQuestionsTable extends QuizQuestions
     correctAnswerJson,
     explanation,
     difficulty,
+    canonicalKey,
+    contentFingerprint,
+    topic,
     sourceDocumentId,
     sourceChunkId,
     sourceLocatorJson,
@@ -15767,6 +16077,30 @@ class $QuizQuestionsTable extends QuizQuestions
         difficulty.isAcceptableOrUnknown(data['difficulty']!, _difficultyMeta),
       );
     }
+    if (data.containsKey('canonical_key')) {
+      context.handle(
+        _canonicalKeyMeta,
+        canonicalKey.isAcceptableOrUnknown(
+          data['canonical_key']!,
+          _canonicalKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('content_fingerprint')) {
+      context.handle(
+        _contentFingerprintMeta,
+        contentFingerprint.isAcceptableOrUnknown(
+          data['content_fingerprint']!,
+          _contentFingerprintMeta,
+        ),
+      );
+    }
+    if (data.containsKey('topic')) {
+      context.handle(
+        _topicMeta,
+        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+      );
+    }
     if (data.containsKey('source_document_id')) {
       context.handle(
         _sourceDocumentIdMeta,
@@ -15839,6 +16173,18 @@ class $QuizQuestionsTable extends QuizQuestions
         DriftSqlType.string,
         data['${effectivePrefix}difficulty'],
       )!,
+      canonicalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical_key'],
+      )!,
+      contentFingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_fingerprint'],
+      )!,
+      topic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic'],
+      )!,
       sourceDocumentId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_document_id'],
@@ -15870,6 +16216,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
   final String correctAnswerJson;
   final String explanation;
   final String difficulty;
+  final String canonicalKey;
+  final String contentFingerprint;
+  final String topic;
   final String? sourceDocumentId;
   final String? sourceChunkId;
   final String? sourceLocatorJson;
@@ -15883,6 +16232,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
     required this.correctAnswerJson,
     required this.explanation,
     required this.difficulty,
+    required this.canonicalKey,
+    required this.contentFingerprint,
+    required this.topic,
     this.sourceDocumentId,
     this.sourceChunkId,
     this.sourceLocatorJson,
@@ -15899,6 +16251,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
     map['correct_answer_json'] = Variable<String>(correctAnswerJson);
     map['explanation'] = Variable<String>(explanation);
     map['difficulty'] = Variable<String>(difficulty);
+    map['canonical_key'] = Variable<String>(canonicalKey);
+    map['content_fingerprint'] = Variable<String>(contentFingerprint);
+    map['topic'] = Variable<String>(topic);
     if (!nullToAbsent || sourceDocumentId != null) {
       map['source_document_id'] = Variable<String>(sourceDocumentId);
     }
@@ -15922,6 +16277,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
       correctAnswerJson: Value(correctAnswerJson),
       explanation: Value(explanation),
       difficulty: Value(difficulty),
+      canonicalKey: Value(canonicalKey),
+      contentFingerprint: Value(contentFingerprint),
+      topic: Value(topic),
       sourceDocumentId: sourceDocumentId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceDocumentId),
@@ -15949,6 +16307,11 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
       correctAnswerJson: serializer.fromJson<String>(json['correctAnswerJson']),
       explanation: serializer.fromJson<String>(json['explanation']),
       difficulty: serializer.fromJson<String>(json['difficulty']),
+      canonicalKey: serializer.fromJson<String>(json['canonicalKey']),
+      contentFingerprint: serializer.fromJson<String>(
+        json['contentFingerprint'],
+      ),
+      topic: serializer.fromJson<String>(json['topic']),
       sourceDocumentId: serializer.fromJson<String?>(json['sourceDocumentId']),
       sourceChunkId: serializer.fromJson<String?>(json['sourceChunkId']),
       sourceLocatorJson: serializer.fromJson<String?>(
@@ -15969,6 +16332,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
       'correctAnswerJson': serializer.toJson<String>(correctAnswerJson),
       'explanation': serializer.toJson<String>(explanation),
       'difficulty': serializer.toJson<String>(difficulty),
+      'canonicalKey': serializer.toJson<String>(canonicalKey),
+      'contentFingerprint': serializer.toJson<String>(contentFingerprint),
+      'topic': serializer.toJson<String>(topic),
       'sourceDocumentId': serializer.toJson<String?>(sourceDocumentId),
       'sourceChunkId': serializer.toJson<String?>(sourceChunkId),
       'sourceLocatorJson': serializer.toJson<String?>(sourceLocatorJson),
@@ -15985,6 +16351,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
     String? correctAnswerJson,
     String? explanation,
     String? difficulty,
+    String? canonicalKey,
+    String? contentFingerprint,
+    String? topic,
     Value<String?> sourceDocumentId = const Value.absent(),
     Value<String?> sourceChunkId = const Value.absent(),
     Value<String?> sourceLocatorJson = const Value.absent(),
@@ -15998,6 +16367,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
     correctAnswerJson: correctAnswerJson ?? this.correctAnswerJson,
     explanation: explanation ?? this.explanation,
     difficulty: difficulty ?? this.difficulty,
+    canonicalKey: canonicalKey ?? this.canonicalKey,
+    contentFingerprint: contentFingerprint ?? this.contentFingerprint,
+    topic: topic ?? this.topic,
     sourceDocumentId: sourceDocumentId.present
         ? sourceDocumentId.value
         : this.sourceDocumentId,
@@ -16031,6 +16403,13 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
       difficulty: data.difficulty.present
           ? data.difficulty.value
           : this.difficulty,
+      canonicalKey: data.canonicalKey.present
+          ? data.canonicalKey.value
+          : this.canonicalKey,
+      contentFingerprint: data.contentFingerprint.present
+          ? data.contentFingerprint.value
+          : this.contentFingerprint,
+      topic: data.topic.present ? data.topic.value : this.topic,
       sourceDocumentId: data.sourceDocumentId.present
           ? data.sourceDocumentId.value
           : this.sourceDocumentId,
@@ -16055,6 +16434,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
           ..write('correctAnswerJson: $correctAnswerJson, ')
           ..write('explanation: $explanation, ')
           ..write('difficulty: $difficulty, ')
+          ..write('canonicalKey: $canonicalKey, ')
+          ..write('contentFingerprint: $contentFingerprint, ')
+          ..write('topic: $topic, ')
           ..write('sourceDocumentId: $sourceDocumentId, ')
           ..write('sourceChunkId: $sourceChunkId, ')
           ..write('sourceLocatorJson: $sourceLocatorJson')
@@ -16073,6 +16455,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
     correctAnswerJson,
     explanation,
     difficulty,
+    canonicalKey,
+    contentFingerprint,
+    topic,
     sourceDocumentId,
     sourceChunkId,
     sourceLocatorJson,
@@ -16090,6 +16475,9 @@ class QuizQuestion extends DataClass implements Insertable<QuizQuestion> {
           other.correctAnswerJson == this.correctAnswerJson &&
           other.explanation == this.explanation &&
           other.difficulty == this.difficulty &&
+          other.canonicalKey == this.canonicalKey &&
+          other.contentFingerprint == this.contentFingerprint &&
+          other.topic == this.topic &&
           other.sourceDocumentId == this.sourceDocumentId &&
           other.sourceChunkId == this.sourceChunkId &&
           other.sourceLocatorJson == this.sourceLocatorJson);
@@ -16105,6 +16493,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
   final Value<String> correctAnswerJson;
   final Value<String> explanation;
   final Value<String> difficulty;
+  final Value<String> canonicalKey;
+  final Value<String> contentFingerprint;
+  final Value<String> topic;
   final Value<String?> sourceDocumentId;
   final Value<String?> sourceChunkId;
   final Value<String?> sourceLocatorJson;
@@ -16119,6 +16510,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
     this.correctAnswerJson = const Value.absent(),
     this.explanation = const Value.absent(),
     this.difficulty = const Value.absent(),
+    this.canonicalKey = const Value.absent(),
+    this.contentFingerprint = const Value.absent(),
+    this.topic = const Value.absent(),
     this.sourceDocumentId = const Value.absent(),
     this.sourceChunkId = const Value.absent(),
     this.sourceLocatorJson = const Value.absent(),
@@ -16134,6 +16528,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
     required String correctAnswerJson,
     required String explanation,
     this.difficulty = const Value.absent(),
+    this.canonicalKey = const Value.absent(),
+    this.contentFingerprint = const Value.absent(),
+    this.topic = const Value.absent(),
     this.sourceDocumentId = const Value.absent(),
     this.sourceChunkId = const Value.absent(),
     this.sourceLocatorJson = const Value.absent(),
@@ -16155,6 +16552,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
     Expression<String>? correctAnswerJson,
     Expression<String>? explanation,
     Expression<String>? difficulty,
+    Expression<String>? canonicalKey,
+    Expression<String>? contentFingerprint,
+    Expression<String>? topic,
     Expression<String>? sourceDocumentId,
     Expression<String>? sourceChunkId,
     Expression<String>? sourceLocatorJson,
@@ -16170,6 +16570,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
       if (correctAnswerJson != null) 'correct_answer_json': correctAnswerJson,
       if (explanation != null) 'explanation': explanation,
       if (difficulty != null) 'difficulty': difficulty,
+      if (canonicalKey != null) 'canonical_key': canonicalKey,
+      if (contentFingerprint != null) 'content_fingerprint': contentFingerprint,
+      if (topic != null) 'topic': topic,
       if (sourceDocumentId != null) 'source_document_id': sourceDocumentId,
       if (sourceChunkId != null) 'source_chunk_id': sourceChunkId,
       if (sourceLocatorJson != null) 'source_locator_json': sourceLocatorJson,
@@ -16187,6 +16590,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
     Value<String>? correctAnswerJson,
     Value<String>? explanation,
     Value<String>? difficulty,
+    Value<String>? canonicalKey,
+    Value<String>? contentFingerprint,
+    Value<String>? topic,
     Value<String?>? sourceDocumentId,
     Value<String?>? sourceChunkId,
     Value<String?>? sourceLocatorJson,
@@ -16202,6 +16608,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
       correctAnswerJson: correctAnswerJson ?? this.correctAnswerJson,
       explanation: explanation ?? this.explanation,
       difficulty: difficulty ?? this.difficulty,
+      canonicalKey: canonicalKey ?? this.canonicalKey,
+      contentFingerprint: contentFingerprint ?? this.contentFingerprint,
+      topic: topic ?? this.topic,
       sourceDocumentId: sourceDocumentId ?? this.sourceDocumentId,
       sourceChunkId: sourceChunkId ?? this.sourceChunkId,
       sourceLocatorJson: sourceLocatorJson ?? this.sourceLocatorJson,
@@ -16239,6 +16648,15 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
     if (difficulty.present) {
       map['difficulty'] = Variable<String>(difficulty.value);
     }
+    if (canonicalKey.present) {
+      map['canonical_key'] = Variable<String>(canonicalKey.value);
+    }
+    if (contentFingerprint.present) {
+      map['content_fingerprint'] = Variable<String>(contentFingerprint.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
     if (sourceDocumentId.present) {
       map['source_document_id'] = Variable<String>(sourceDocumentId.value);
     }
@@ -16266,6 +16684,9 @@ class QuizQuestionsCompanion extends UpdateCompanion<QuizQuestion> {
           ..write('correctAnswerJson: $correctAnswerJson, ')
           ..write('explanation: $explanation, ')
           ..write('difficulty: $difficulty, ')
+          ..write('canonicalKey: $canonicalKey, ')
+          ..write('contentFingerprint: $contentFingerprint, ')
+          ..write('topic: $topic, ')
           ..write('sourceDocumentId: $sourceDocumentId, ')
           ..write('sourceChunkId: $sourceChunkId, ')
           ..write('sourceLocatorJson: $sourceLocatorJson, ')
@@ -16380,6 +16801,66 @@ class $QuizAttemptsTable extends QuizAttempts
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('completed'),
+  );
+  static const VerificationMeta _currentQuestionIndexMeta =
+      const VerificationMeta('currentQuestionIndex');
+  @override
+  late final GeneratedColumn<int> currentQuestionIndex = GeneratedColumn<int>(
+    'current_question_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quizConfigJsonMeta = const VerificationMeta(
+    'quizConfigJson',
+  );
+  @override
+  late final GeneratedColumn<String> quizConfigJson = GeneratedColumn<String>(
+    'quiz_config_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _isLockedMeta = const VerificationMeta(
+    'isLocked',
+  );
+  @override
+  late final GeneratedColumn<bool> isLocked = GeneratedColumn<bool>(
+    'is_locked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_locked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _isRemediationMeta = const VerificationMeta(
     'isRemediation',
   );
@@ -16406,6 +16887,11 @@ class $QuizAttemptsTable extends QuizAttempts
     correctCount,
     scorePercent,
     answersJson,
+    status,
+    currentQuestionIndex,
+    quizConfigJson,
+    isLocked,
+    updatedAt,
     isRemediation,
   ];
   @override
@@ -16503,6 +16989,42 @@ class $QuizAttemptsTable extends QuizAttempts
     } else if (isInserting) {
       context.missing(_answersJsonMeta);
     }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('current_question_index')) {
+      context.handle(
+        _currentQuestionIndexMeta,
+        currentQuestionIndex.isAcceptableOrUnknown(
+          data['current_question_index']!,
+          _currentQuestionIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quiz_config_json')) {
+      context.handle(
+        _quizConfigJsonMeta,
+        quizConfigJson.isAcceptableOrUnknown(
+          data['quiz_config_json']!,
+          _quizConfigJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_locked')) {
+      context.handle(
+        _isLockedMeta,
+        isLocked.isAcceptableOrUnknown(data['is_locked']!, _isLockedMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
     if (data.containsKey('is_remediation')) {
       context.handle(
         _isRemediationMeta,
@@ -16557,6 +17079,26 @@ class $QuizAttemptsTable extends QuizAttempts
         DriftSqlType.string,
         data['${effectivePrefix}answers_json'],
       )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      currentQuestionIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_question_index'],
+      )!,
+      quizConfigJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quiz_config_json'],
+      )!,
+      isLocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_locked'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
       isRemediation: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_remediation'],
@@ -16580,6 +17122,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
   final int correctCount;
   final double scorePercent;
   final String answersJson;
+  final String status;
+  final int currentQuestionIndex;
+  final String quizConfigJson;
+  final bool isLocked;
+  final int updatedAt;
   final bool isRemediation;
   const QuizAttempt({
     required this.id,
@@ -16591,6 +17138,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     required this.correctCount,
     required this.scorePercent,
     required this.answersJson,
+    required this.status,
+    required this.currentQuestionIndex,
+    required this.quizConfigJson,
+    required this.isLocked,
+    required this.updatedAt,
     required this.isRemediation,
   });
   @override
@@ -16607,6 +17159,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     map['correct_count'] = Variable<int>(correctCount);
     map['score_percent'] = Variable<double>(scorePercent);
     map['answers_json'] = Variable<String>(answersJson);
+    map['status'] = Variable<String>(status);
+    map['current_question_index'] = Variable<int>(currentQuestionIndex);
+    map['quiz_config_json'] = Variable<String>(quizConfigJson);
+    map['is_locked'] = Variable<bool>(isLocked);
+    map['updated_at'] = Variable<int>(updatedAt);
     map['is_remediation'] = Variable<bool>(isRemediation);
     return map;
   }
@@ -16624,6 +17181,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       correctCount: Value(correctCount),
       scorePercent: Value(scorePercent),
       answersJson: Value(answersJson),
+      status: Value(status),
+      currentQuestionIndex: Value(currentQuestionIndex),
+      quizConfigJson: Value(quizConfigJson),
+      isLocked: Value(isLocked),
+      updatedAt: Value(updatedAt),
       isRemediation: Value(isRemediation),
     );
   }
@@ -16643,6 +17205,13 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       correctCount: serializer.fromJson<int>(json['correctCount']),
       scorePercent: serializer.fromJson<double>(json['scorePercent']),
       answersJson: serializer.fromJson<String>(json['answersJson']),
+      status: serializer.fromJson<String>(json['status']),
+      currentQuestionIndex: serializer.fromJson<int>(
+        json['currentQuestionIndex'],
+      ),
+      quizConfigJson: serializer.fromJson<String>(json['quizConfigJson']),
+      isLocked: serializer.fromJson<bool>(json['isLocked']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
       isRemediation: serializer.fromJson<bool>(json['isRemediation']),
     );
   }
@@ -16659,6 +17228,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       'correctCount': serializer.toJson<int>(correctCount),
       'scorePercent': serializer.toJson<double>(scorePercent),
       'answersJson': serializer.toJson<String>(answersJson),
+      'status': serializer.toJson<String>(status),
+      'currentQuestionIndex': serializer.toJson<int>(currentQuestionIndex),
+      'quizConfigJson': serializer.toJson<String>(quizConfigJson),
+      'isLocked': serializer.toJson<bool>(isLocked),
+      'updatedAt': serializer.toJson<int>(updatedAt),
       'isRemediation': serializer.toJson<bool>(isRemediation),
     };
   }
@@ -16673,6 +17247,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     int? correctCount,
     double? scorePercent,
     String? answersJson,
+    String? status,
+    int? currentQuestionIndex,
+    String? quizConfigJson,
+    bool? isLocked,
+    int? updatedAt,
     bool? isRemediation,
   }) => QuizAttempt(
     id: id ?? this.id,
@@ -16684,6 +17263,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     correctCount: correctCount ?? this.correctCount,
     scorePercent: scorePercent ?? this.scorePercent,
     answersJson: answersJson ?? this.answersJson,
+    status: status ?? this.status,
+    currentQuestionIndex: currentQuestionIndex ?? this.currentQuestionIndex,
+    quizConfigJson: quizConfigJson ?? this.quizConfigJson,
+    isLocked: isLocked ?? this.isLocked,
+    updatedAt: updatedAt ?? this.updatedAt,
     isRemediation: isRemediation ?? this.isRemediation,
   );
   QuizAttempt copyWithCompanion(QuizAttemptsCompanion data) {
@@ -16709,6 +17293,15 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
       answersJson: data.answersJson.present
           ? data.answersJson.value
           : this.answersJson,
+      status: data.status.present ? data.status.value : this.status,
+      currentQuestionIndex: data.currentQuestionIndex.present
+          ? data.currentQuestionIndex.value
+          : this.currentQuestionIndex,
+      quizConfigJson: data.quizConfigJson.present
+          ? data.quizConfigJson.value
+          : this.quizConfigJson,
+      isLocked: data.isLocked.present ? data.isLocked.value : this.isLocked,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       isRemediation: data.isRemediation.present
           ? data.isRemediation.value
           : this.isRemediation,
@@ -16727,6 +17320,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
           ..write('correctCount: $correctCount, ')
           ..write('scorePercent: $scorePercent, ')
           ..write('answersJson: $answersJson, ')
+          ..write('status: $status, ')
+          ..write('currentQuestionIndex: $currentQuestionIndex, ')
+          ..write('quizConfigJson: $quizConfigJson, ')
+          ..write('isLocked: $isLocked, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('isRemediation: $isRemediation')
           ..write(')'))
         .toString();
@@ -16743,6 +17341,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
     correctCount,
     scorePercent,
     answersJson,
+    status,
+    currentQuestionIndex,
+    quizConfigJson,
+    isLocked,
+    updatedAt,
     isRemediation,
   );
   @override
@@ -16758,6 +17361,11 @@ class QuizAttempt extends DataClass implements Insertable<QuizAttempt> {
           other.correctCount == this.correctCount &&
           other.scorePercent == this.scorePercent &&
           other.answersJson == this.answersJson &&
+          other.status == this.status &&
+          other.currentQuestionIndex == this.currentQuestionIndex &&
+          other.quizConfigJson == this.quizConfigJson &&
+          other.isLocked == this.isLocked &&
+          other.updatedAt == this.updatedAt &&
           other.isRemediation == this.isRemediation);
 }
 
@@ -16771,6 +17379,11 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
   final Value<int> correctCount;
   final Value<double> scorePercent;
   final Value<String> answersJson;
+  final Value<String> status;
+  final Value<int> currentQuestionIndex;
+  final Value<String> quizConfigJson;
+  final Value<bool> isLocked;
+  final Value<int> updatedAt;
   final Value<bool> isRemediation;
   final Value<int> rowid;
   const QuizAttemptsCompanion({
@@ -16783,6 +17396,11 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     this.correctCount = const Value.absent(),
     this.scorePercent = const Value.absent(),
     this.answersJson = const Value.absent(),
+    this.status = const Value.absent(),
+    this.currentQuestionIndex = const Value.absent(),
+    this.quizConfigJson = const Value.absent(),
+    this.isLocked = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.isRemediation = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -16796,6 +17414,11 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     required int correctCount,
     required double scorePercent,
     required String answersJson,
+    this.status = const Value.absent(),
+    this.currentQuestionIndex = const Value.absent(),
+    this.quizConfigJson = const Value.absent(),
+    this.isLocked = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.isRemediation = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -16815,6 +17438,11 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     Expression<int>? correctCount,
     Expression<double>? scorePercent,
     Expression<String>? answersJson,
+    Expression<String>? status,
+    Expression<int>? currentQuestionIndex,
+    Expression<String>? quizConfigJson,
+    Expression<bool>? isLocked,
+    Expression<int>? updatedAt,
     Expression<bool>? isRemediation,
     Expression<int>? rowid,
   }) {
@@ -16828,6 +17456,12 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
       if (correctCount != null) 'correct_count': correctCount,
       if (scorePercent != null) 'score_percent': scorePercent,
       if (answersJson != null) 'answers_json': answersJson,
+      if (status != null) 'status': status,
+      if (currentQuestionIndex != null)
+        'current_question_index': currentQuestionIndex,
+      if (quizConfigJson != null) 'quiz_config_json': quizConfigJson,
+      if (isLocked != null) 'is_locked': isLocked,
+      if (updatedAt != null) 'updated_at': updatedAt,
       if (isRemediation != null) 'is_remediation': isRemediation,
       if (rowid != null) 'rowid': rowid,
     });
@@ -16843,6 +17477,11 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     Value<int>? correctCount,
     Value<double>? scorePercent,
     Value<String>? answersJson,
+    Value<String>? status,
+    Value<int>? currentQuestionIndex,
+    Value<String>? quizConfigJson,
+    Value<bool>? isLocked,
+    Value<int>? updatedAt,
     Value<bool>? isRemediation,
     Value<int>? rowid,
   }) {
@@ -16856,6 +17495,11 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
       correctCount: correctCount ?? this.correctCount,
       scorePercent: scorePercent ?? this.scorePercent,
       answersJson: answersJson ?? this.answersJson,
+      status: status ?? this.status,
+      currentQuestionIndex: currentQuestionIndex ?? this.currentQuestionIndex,
+      quizConfigJson: quizConfigJson ?? this.quizConfigJson,
+      isLocked: isLocked ?? this.isLocked,
+      updatedAt: updatedAt ?? this.updatedAt,
       isRemediation: isRemediation ?? this.isRemediation,
       rowid: rowid ?? this.rowid,
     );
@@ -16891,6 +17535,21 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
     if (answersJson.present) {
       map['answers_json'] = Variable<String>(answersJson.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (currentQuestionIndex.present) {
+      map['current_question_index'] = Variable<int>(currentQuestionIndex.value);
+    }
+    if (quizConfigJson.present) {
+      map['quiz_config_json'] = Variable<String>(quizConfigJson.value);
+    }
+    if (isLocked.present) {
+      map['is_locked'] = Variable<bool>(isLocked.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
     if (isRemediation.present) {
       map['is_remediation'] = Variable<bool>(isRemediation.value);
     }
@@ -16912,7 +17571,1541 @@ class QuizAttemptsCompanion extends UpdateCompanion<QuizAttempt> {
           ..write('correctCount: $correctCount, ')
           ..write('scorePercent: $scorePercent, ')
           ..write('answersJson: $answersJson, ')
+          ..write('status: $status, ')
+          ..write('currentQuestionIndex: $currentQuestionIndex, ')
+          ..write('quizConfigJson: $quizConfigJson, ')
+          ..write('isLocked: $isLocked, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('isRemediation: $isRemediation, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuizAttemptAnswersTable extends QuizAttemptAnswers
+    with TableInfo<$QuizAttemptAnswersTable, QuizAttemptAnswer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuizAttemptAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta(
+    'attemptId',
+  );
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quiz_attempts (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quiz_questions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionTypeMeta = const VerificationMeta(
+    'questionType',
+  );
+  @override
+  late final GeneratedColumn<String> questionType = GeneratedColumn<String>(
+    'question_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userAnswerJsonMeta = const VerificationMeta(
+    'userAnswerJson',
+  );
+  @override
+  late final GeneratedColumn<String> userAnswerJson = GeneratedColumn<String>(
+    'user_answer_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctAnswerJsonMeta = const VerificationMeta(
+    'correctAnswerJson',
+  );
+  @override
+  late final GeneratedColumn<String> correctAnswerJson =
+      GeneratedColumn<String>(
+        'correct_answer_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _isCorrectMeta = const VerificationMeta(
+    'isCorrect',
+  );
+  @override
+  late final GeneratedColumn<bool> isCorrect = GeneratedColumn<bool>(
+    'is_correct',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_correct" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _earnedScoreMeta = const VerificationMeta(
+    'earnedScore',
+  );
+  @override
+  late final GeneratedColumn<double> earnedScore = GeneratedColumn<double>(
+    'earned_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _answeredAtMeta = const VerificationMeta(
+    'answeredAt',
+  );
+  @override
+  late final GeneratedColumn<int> answeredAt = GeneratedColumn<int>(
+    'answered_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeSpentSecondsMeta = const VerificationMeta(
+    'timeSpentSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> timeSpentSeconds = GeneratedColumn<int>(
+    'time_spent_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _skippedMeta = const VerificationMeta(
+    'skipped',
+  );
+  @override
+  late final GeneratedColumn<bool> skipped = GeneratedColumn<bool>(
+    'skipped',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("skipped" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _explanationMeta = const VerificationMeta(
+    'explanation',
+  );
+  @override
+  late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
+    'explanation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
+  @override
+  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
+    'topic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('General'),
+  );
+  static const VerificationMeta _sourceTitleMeta = const VerificationMeta(
+    'sourceTitle',
+  );
+  @override
+  late final GeneratedColumn<String> sourceTitle = GeneratedColumn<String>(
+    'source_title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sourceLocatorJsonMeta = const VerificationMeta(
+    'sourceLocatorJson',
+  );
+  @override
+  late final GeneratedColumn<String> sourceLocatorJson =
+      GeneratedColumn<String>(
+        'source_locator_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    attemptId,
+    questionId,
+    questionType,
+    userAnswerJson,
+    correctAnswerJson,
+    isCorrect,
+    earnedScore,
+    answeredAt,
+    timeSpentSeconds,
+    skipped,
+    explanation,
+    topic,
+    sourceTitle,
+    sourceLocatorJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quiz_attempt_answers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuizAttemptAnswer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('attempt_id')) {
+      context.handle(
+        _attemptIdMeta,
+        attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('question_type')) {
+      context.handle(
+        _questionTypeMeta,
+        questionType.isAcceptableOrUnknown(
+          data['question_type']!,
+          _questionTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_questionTypeMeta);
+    }
+    if (data.containsKey('user_answer_json')) {
+      context.handle(
+        _userAnswerJsonMeta,
+        userAnswerJson.isAcceptableOrUnknown(
+          data['user_answer_json']!,
+          _userAnswerJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correct_answer_json')) {
+      context.handle(
+        _correctAnswerJsonMeta,
+        correctAnswerJson.isAcceptableOrUnknown(
+          data['correct_answer_json']!,
+          _correctAnswerJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_correctAnswerJsonMeta);
+    }
+    if (data.containsKey('is_correct')) {
+      context.handle(
+        _isCorrectMeta,
+        isCorrect.isAcceptableOrUnknown(data['is_correct']!, _isCorrectMeta),
+      );
+    }
+    if (data.containsKey('earned_score')) {
+      context.handle(
+        _earnedScoreMeta,
+        earnedScore.isAcceptableOrUnknown(
+          data['earned_score']!,
+          _earnedScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('answered_at')) {
+      context.handle(
+        _answeredAtMeta,
+        answeredAt.isAcceptableOrUnknown(data['answered_at']!, _answeredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answeredAtMeta);
+    }
+    if (data.containsKey('time_spent_seconds')) {
+      context.handle(
+        _timeSpentSecondsMeta,
+        timeSpentSeconds.isAcceptableOrUnknown(
+          data['time_spent_seconds']!,
+          _timeSpentSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skipped')) {
+      context.handle(
+        _skippedMeta,
+        skipped.isAcceptableOrUnknown(data['skipped']!, _skippedMeta),
+      );
+    }
+    if (data.containsKey('explanation')) {
+      context.handle(
+        _explanationMeta,
+        explanation.isAcceptableOrUnknown(
+          data['explanation']!,
+          _explanationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('topic')) {
+      context.handle(
+        _topicMeta,
+        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+      );
+    }
+    if (data.containsKey('source_title')) {
+      context.handle(
+        _sourceTitleMeta,
+        sourceTitle.isAcceptableOrUnknown(
+          data['source_title']!,
+          _sourceTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_locator_json')) {
+      context.handle(
+        _sourceLocatorJsonMeta,
+        sourceLocatorJson.isAcceptableOrUnknown(
+          data['source_locator_json']!,
+          _sourceLocatorJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuizAttemptAnswer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuizAttemptAnswer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      attemptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attempt_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      questionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_type'],
+      )!,
+      userAnswerJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_answer_json'],
+      ),
+      correctAnswerJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correct_answer_json'],
+      )!,
+      isCorrect: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_correct'],
+      )!,
+      earnedScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}earned_score'],
+      )!,
+      answeredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}answered_at'],
+      )!,
+      timeSpentSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}time_spent_seconds'],
+      )!,
+      skipped: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}skipped'],
+      )!,
+      explanation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation'],
+      )!,
+      topic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic'],
+      )!,
+      sourceTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_title'],
+      )!,
+      sourceLocatorJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_locator_json'],
+      ),
+    );
+  }
+
+  @override
+  $QuizAttemptAnswersTable createAlias(String alias) {
+    return $QuizAttemptAnswersTable(attachedDatabase, alias);
+  }
+}
+
+class QuizAttemptAnswer extends DataClass
+    implements Insertable<QuizAttemptAnswer> {
+  final String id;
+  final String attemptId;
+  final String questionId;
+  final String questionType;
+  final String? userAnswerJson;
+  final String correctAnswerJson;
+  final bool isCorrect;
+  final double earnedScore;
+  final int answeredAt;
+  final int timeSpentSeconds;
+  final bool skipped;
+  final String explanation;
+  final String topic;
+  final String sourceTitle;
+  final String? sourceLocatorJson;
+  const QuizAttemptAnswer({
+    required this.id,
+    required this.attemptId,
+    required this.questionId,
+    required this.questionType,
+    this.userAnswerJson,
+    required this.correctAnswerJson,
+    required this.isCorrect,
+    required this.earnedScore,
+    required this.answeredAt,
+    required this.timeSpentSeconds,
+    required this.skipped,
+    required this.explanation,
+    required this.topic,
+    required this.sourceTitle,
+    this.sourceLocatorJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['question_id'] = Variable<String>(questionId);
+    map['question_type'] = Variable<String>(questionType);
+    if (!nullToAbsent || userAnswerJson != null) {
+      map['user_answer_json'] = Variable<String>(userAnswerJson);
+    }
+    map['correct_answer_json'] = Variable<String>(correctAnswerJson);
+    map['is_correct'] = Variable<bool>(isCorrect);
+    map['earned_score'] = Variable<double>(earnedScore);
+    map['answered_at'] = Variable<int>(answeredAt);
+    map['time_spent_seconds'] = Variable<int>(timeSpentSeconds);
+    map['skipped'] = Variable<bool>(skipped);
+    map['explanation'] = Variable<String>(explanation);
+    map['topic'] = Variable<String>(topic);
+    map['source_title'] = Variable<String>(sourceTitle);
+    if (!nullToAbsent || sourceLocatorJson != null) {
+      map['source_locator_json'] = Variable<String>(sourceLocatorJson);
+    }
+    return map;
+  }
+
+  QuizAttemptAnswersCompanion toCompanion(bool nullToAbsent) {
+    return QuizAttemptAnswersCompanion(
+      id: Value(id),
+      attemptId: Value(attemptId),
+      questionId: Value(questionId),
+      questionType: Value(questionType),
+      userAnswerJson: userAnswerJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userAnswerJson),
+      correctAnswerJson: Value(correctAnswerJson),
+      isCorrect: Value(isCorrect),
+      earnedScore: Value(earnedScore),
+      answeredAt: Value(answeredAt),
+      timeSpentSeconds: Value(timeSpentSeconds),
+      skipped: Value(skipped),
+      explanation: Value(explanation),
+      topic: Value(topic),
+      sourceTitle: Value(sourceTitle),
+      sourceLocatorJson: sourceLocatorJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceLocatorJson),
+    );
+  }
+
+  factory QuizAttemptAnswer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuizAttemptAnswer(
+      id: serializer.fromJson<String>(json['id']),
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      questionType: serializer.fromJson<String>(json['questionType']),
+      userAnswerJson: serializer.fromJson<String?>(json['userAnswerJson']),
+      correctAnswerJson: serializer.fromJson<String>(json['correctAnswerJson']),
+      isCorrect: serializer.fromJson<bool>(json['isCorrect']),
+      earnedScore: serializer.fromJson<double>(json['earnedScore']),
+      answeredAt: serializer.fromJson<int>(json['answeredAt']),
+      timeSpentSeconds: serializer.fromJson<int>(json['timeSpentSeconds']),
+      skipped: serializer.fromJson<bool>(json['skipped']),
+      explanation: serializer.fromJson<String>(json['explanation']),
+      topic: serializer.fromJson<String>(json['topic']),
+      sourceTitle: serializer.fromJson<String>(json['sourceTitle']),
+      sourceLocatorJson: serializer.fromJson<String?>(
+        json['sourceLocatorJson'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'attemptId': serializer.toJson<String>(attemptId),
+      'questionId': serializer.toJson<String>(questionId),
+      'questionType': serializer.toJson<String>(questionType),
+      'userAnswerJson': serializer.toJson<String?>(userAnswerJson),
+      'correctAnswerJson': serializer.toJson<String>(correctAnswerJson),
+      'isCorrect': serializer.toJson<bool>(isCorrect),
+      'earnedScore': serializer.toJson<double>(earnedScore),
+      'answeredAt': serializer.toJson<int>(answeredAt),
+      'timeSpentSeconds': serializer.toJson<int>(timeSpentSeconds),
+      'skipped': serializer.toJson<bool>(skipped),
+      'explanation': serializer.toJson<String>(explanation),
+      'topic': serializer.toJson<String>(topic),
+      'sourceTitle': serializer.toJson<String>(sourceTitle),
+      'sourceLocatorJson': serializer.toJson<String?>(sourceLocatorJson),
+    };
+  }
+
+  QuizAttemptAnswer copyWith({
+    String? id,
+    String? attemptId,
+    String? questionId,
+    String? questionType,
+    Value<String?> userAnswerJson = const Value.absent(),
+    String? correctAnswerJson,
+    bool? isCorrect,
+    double? earnedScore,
+    int? answeredAt,
+    int? timeSpentSeconds,
+    bool? skipped,
+    String? explanation,
+    String? topic,
+    String? sourceTitle,
+    Value<String?> sourceLocatorJson = const Value.absent(),
+  }) => QuizAttemptAnswer(
+    id: id ?? this.id,
+    attemptId: attemptId ?? this.attemptId,
+    questionId: questionId ?? this.questionId,
+    questionType: questionType ?? this.questionType,
+    userAnswerJson: userAnswerJson.present
+        ? userAnswerJson.value
+        : this.userAnswerJson,
+    correctAnswerJson: correctAnswerJson ?? this.correctAnswerJson,
+    isCorrect: isCorrect ?? this.isCorrect,
+    earnedScore: earnedScore ?? this.earnedScore,
+    answeredAt: answeredAt ?? this.answeredAt,
+    timeSpentSeconds: timeSpentSeconds ?? this.timeSpentSeconds,
+    skipped: skipped ?? this.skipped,
+    explanation: explanation ?? this.explanation,
+    topic: topic ?? this.topic,
+    sourceTitle: sourceTitle ?? this.sourceTitle,
+    sourceLocatorJson: sourceLocatorJson.present
+        ? sourceLocatorJson.value
+        : this.sourceLocatorJson,
+  );
+  QuizAttemptAnswer copyWithCompanion(QuizAttemptAnswersCompanion data) {
+    return QuizAttemptAnswer(
+      id: data.id.present ? data.id.value : this.id,
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      questionType: data.questionType.present
+          ? data.questionType.value
+          : this.questionType,
+      userAnswerJson: data.userAnswerJson.present
+          ? data.userAnswerJson.value
+          : this.userAnswerJson,
+      correctAnswerJson: data.correctAnswerJson.present
+          ? data.correctAnswerJson.value
+          : this.correctAnswerJson,
+      isCorrect: data.isCorrect.present ? data.isCorrect.value : this.isCorrect,
+      earnedScore: data.earnedScore.present
+          ? data.earnedScore.value
+          : this.earnedScore,
+      answeredAt: data.answeredAt.present
+          ? data.answeredAt.value
+          : this.answeredAt,
+      timeSpentSeconds: data.timeSpentSeconds.present
+          ? data.timeSpentSeconds.value
+          : this.timeSpentSeconds,
+      skipped: data.skipped.present ? data.skipped.value : this.skipped,
+      explanation: data.explanation.present
+          ? data.explanation.value
+          : this.explanation,
+      topic: data.topic.present ? data.topic.value : this.topic,
+      sourceTitle: data.sourceTitle.present
+          ? data.sourceTitle.value
+          : this.sourceTitle,
+      sourceLocatorJson: data.sourceLocatorJson.present
+          ? data.sourceLocatorJson.value
+          : this.sourceLocatorJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizAttemptAnswer(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('questionId: $questionId, ')
+          ..write('questionType: $questionType, ')
+          ..write('userAnswerJson: $userAnswerJson, ')
+          ..write('correctAnswerJson: $correctAnswerJson, ')
+          ..write('isCorrect: $isCorrect, ')
+          ..write('earnedScore: $earnedScore, ')
+          ..write('answeredAt: $answeredAt, ')
+          ..write('timeSpentSeconds: $timeSpentSeconds, ')
+          ..write('skipped: $skipped, ')
+          ..write('explanation: $explanation, ')
+          ..write('topic: $topic, ')
+          ..write('sourceTitle: $sourceTitle, ')
+          ..write('sourceLocatorJson: $sourceLocatorJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    attemptId,
+    questionId,
+    questionType,
+    userAnswerJson,
+    correctAnswerJson,
+    isCorrect,
+    earnedScore,
+    answeredAt,
+    timeSpentSeconds,
+    skipped,
+    explanation,
+    topic,
+    sourceTitle,
+    sourceLocatorJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuizAttemptAnswer &&
+          other.id == this.id &&
+          other.attemptId == this.attemptId &&
+          other.questionId == this.questionId &&
+          other.questionType == this.questionType &&
+          other.userAnswerJson == this.userAnswerJson &&
+          other.correctAnswerJson == this.correctAnswerJson &&
+          other.isCorrect == this.isCorrect &&
+          other.earnedScore == this.earnedScore &&
+          other.answeredAt == this.answeredAt &&
+          other.timeSpentSeconds == this.timeSpentSeconds &&
+          other.skipped == this.skipped &&
+          other.explanation == this.explanation &&
+          other.topic == this.topic &&
+          other.sourceTitle == this.sourceTitle &&
+          other.sourceLocatorJson == this.sourceLocatorJson);
+}
+
+class QuizAttemptAnswersCompanion extends UpdateCompanion<QuizAttemptAnswer> {
+  final Value<String> id;
+  final Value<String> attemptId;
+  final Value<String> questionId;
+  final Value<String> questionType;
+  final Value<String?> userAnswerJson;
+  final Value<String> correctAnswerJson;
+  final Value<bool> isCorrect;
+  final Value<double> earnedScore;
+  final Value<int> answeredAt;
+  final Value<int> timeSpentSeconds;
+  final Value<bool> skipped;
+  final Value<String> explanation;
+  final Value<String> topic;
+  final Value<String> sourceTitle;
+  final Value<String?> sourceLocatorJson;
+  final Value<int> rowid;
+  const QuizAttemptAnswersCompanion({
+    this.id = const Value.absent(),
+    this.attemptId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.questionType = const Value.absent(),
+    this.userAnswerJson = const Value.absent(),
+    this.correctAnswerJson = const Value.absent(),
+    this.isCorrect = const Value.absent(),
+    this.earnedScore = const Value.absent(),
+    this.answeredAt = const Value.absent(),
+    this.timeSpentSeconds = const Value.absent(),
+    this.skipped = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.sourceTitle = const Value.absent(),
+    this.sourceLocatorJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuizAttemptAnswersCompanion.insert({
+    required String id,
+    required String attemptId,
+    required String questionId,
+    required String questionType,
+    this.userAnswerJson = const Value.absent(),
+    required String correctAnswerJson,
+    this.isCorrect = const Value.absent(),
+    this.earnedScore = const Value.absent(),
+    required int answeredAt,
+    this.timeSpentSeconds = const Value.absent(),
+    this.skipped = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.sourceTitle = const Value.absent(),
+    this.sourceLocatorJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       attemptId = Value(attemptId),
+       questionId = Value(questionId),
+       questionType = Value(questionType),
+       correctAnswerJson = Value(correctAnswerJson),
+       answeredAt = Value(answeredAt);
+  static Insertable<QuizAttemptAnswer> custom({
+    Expression<String>? id,
+    Expression<String>? attemptId,
+    Expression<String>? questionId,
+    Expression<String>? questionType,
+    Expression<String>? userAnswerJson,
+    Expression<String>? correctAnswerJson,
+    Expression<bool>? isCorrect,
+    Expression<double>? earnedScore,
+    Expression<int>? answeredAt,
+    Expression<int>? timeSpentSeconds,
+    Expression<bool>? skipped,
+    Expression<String>? explanation,
+    Expression<String>? topic,
+    Expression<String>? sourceTitle,
+    Expression<String>? sourceLocatorJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (questionId != null) 'question_id': questionId,
+      if (questionType != null) 'question_type': questionType,
+      if (userAnswerJson != null) 'user_answer_json': userAnswerJson,
+      if (correctAnswerJson != null) 'correct_answer_json': correctAnswerJson,
+      if (isCorrect != null) 'is_correct': isCorrect,
+      if (earnedScore != null) 'earned_score': earnedScore,
+      if (answeredAt != null) 'answered_at': answeredAt,
+      if (timeSpentSeconds != null) 'time_spent_seconds': timeSpentSeconds,
+      if (skipped != null) 'skipped': skipped,
+      if (explanation != null) 'explanation': explanation,
+      if (topic != null) 'topic': topic,
+      if (sourceTitle != null) 'source_title': sourceTitle,
+      if (sourceLocatorJson != null) 'source_locator_json': sourceLocatorJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuizAttemptAnswersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? attemptId,
+    Value<String>? questionId,
+    Value<String>? questionType,
+    Value<String?>? userAnswerJson,
+    Value<String>? correctAnswerJson,
+    Value<bool>? isCorrect,
+    Value<double>? earnedScore,
+    Value<int>? answeredAt,
+    Value<int>? timeSpentSeconds,
+    Value<bool>? skipped,
+    Value<String>? explanation,
+    Value<String>? topic,
+    Value<String>? sourceTitle,
+    Value<String?>? sourceLocatorJson,
+    Value<int>? rowid,
+  }) {
+    return QuizAttemptAnswersCompanion(
+      id: id ?? this.id,
+      attemptId: attemptId ?? this.attemptId,
+      questionId: questionId ?? this.questionId,
+      questionType: questionType ?? this.questionType,
+      userAnswerJson: userAnswerJson ?? this.userAnswerJson,
+      correctAnswerJson: correctAnswerJson ?? this.correctAnswerJson,
+      isCorrect: isCorrect ?? this.isCorrect,
+      earnedScore: earnedScore ?? this.earnedScore,
+      answeredAt: answeredAt ?? this.answeredAt,
+      timeSpentSeconds: timeSpentSeconds ?? this.timeSpentSeconds,
+      skipped: skipped ?? this.skipped,
+      explanation: explanation ?? this.explanation,
+      topic: topic ?? this.topic,
+      sourceTitle: sourceTitle ?? this.sourceTitle,
+      sourceLocatorJson: sourceLocatorJson ?? this.sourceLocatorJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (questionType.present) {
+      map['question_type'] = Variable<String>(questionType.value);
+    }
+    if (userAnswerJson.present) {
+      map['user_answer_json'] = Variable<String>(userAnswerJson.value);
+    }
+    if (correctAnswerJson.present) {
+      map['correct_answer_json'] = Variable<String>(correctAnswerJson.value);
+    }
+    if (isCorrect.present) {
+      map['is_correct'] = Variable<bool>(isCorrect.value);
+    }
+    if (earnedScore.present) {
+      map['earned_score'] = Variable<double>(earnedScore.value);
+    }
+    if (answeredAt.present) {
+      map['answered_at'] = Variable<int>(answeredAt.value);
+    }
+    if (timeSpentSeconds.present) {
+      map['time_spent_seconds'] = Variable<int>(timeSpentSeconds.value);
+    }
+    if (skipped.present) {
+      map['skipped'] = Variable<bool>(skipped.value);
+    }
+    if (explanation.present) {
+      map['explanation'] = Variable<String>(explanation.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
+    if (sourceTitle.present) {
+      map['source_title'] = Variable<String>(sourceTitle.value);
+    }
+    if (sourceLocatorJson.present) {
+      map['source_locator_json'] = Variable<String>(sourceLocatorJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizAttemptAnswersCompanion(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('questionId: $questionId, ')
+          ..write('questionType: $questionType, ')
+          ..write('userAnswerJson: $userAnswerJson, ')
+          ..write('correctAnswerJson: $correctAnswerJson, ')
+          ..write('isCorrect: $isCorrect, ')
+          ..write('earnedScore: $earnedScore, ')
+          ..write('answeredAt: $answeredAt, ')
+          ..write('timeSpentSeconds: $timeSpentSeconds, ')
+          ..write('skipped: $skipped, ')
+          ..write('explanation: $explanation, ')
+          ..write('topic: $topic, ')
+          ..write('sourceTitle: $sourceTitle, ')
+          ..write('sourceLocatorJson: $sourceLocatorJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuizQuestionExposuresTable extends QuizQuestionExposures
+    with TableInfo<$QuizQuestionExposuresTable, QuizQuestionExposure> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuizQuestionExposuresTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _canonicalKeyMeta = const VerificationMeta(
+    'canonicalKey',
+  );
+  @override
+  late final GeneratedColumn<String> canonicalKey = GeneratedColumn<String>(
+    'canonical_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentFingerprintMeta =
+      const VerificationMeta('contentFingerprint');
+  @override
+  late final GeneratedColumn<String> contentFingerprint =
+      GeneratedColumn<String>(
+        'content_fingerprint',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _questionTypeMeta = const VerificationMeta(
+    'questionType',
+  );
+  @override
+  late final GeneratedColumn<String> questionType = GeneratedColumn<String>(
+    'question_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
+  @override
+  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
+    'topic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('General'),
+  );
+  static const VerificationMeta _lastSeenAtMeta = const VerificationMeta(
+    'lastSeenAt',
+  );
+  @override
+  late final GeneratedColumn<int> lastSeenAt = GeneratedColumn<int>(
+    'last_seen_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenCountMeta = const VerificationMeta(
+    'seenCount',
+  );
+  @override
+  late final GeneratedColumn<int> seenCount = GeneratedColumn<int>(
+    'seen_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _correctCountMeta = const VerificationMeta(
+    'correctCount',
+  );
+  @override
+  late final GeneratedColumn<int> correctCount = GeneratedColumn<int>(
+    'correct_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _wrongCountMeta = const VerificationMeta(
+    'wrongCount',
+  );
+  @override
+  late final GeneratedColumn<int> wrongCount = GeneratedColumn<int>(
+    'wrong_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    canonicalKey,
+    contentFingerprint,
+    questionType,
+    sourceId,
+    topic,
+    lastSeenAt,
+    seenCount,
+    correctCount,
+    wrongCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quiz_question_exposures';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuizQuestionExposure> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('canonical_key')) {
+      context.handle(
+        _canonicalKeyMeta,
+        canonicalKey.isAcceptableOrUnknown(
+          data['canonical_key']!,
+          _canonicalKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_canonicalKeyMeta);
+    }
+    if (data.containsKey('content_fingerprint')) {
+      context.handle(
+        _contentFingerprintMeta,
+        contentFingerprint.isAcceptableOrUnknown(
+          data['content_fingerprint']!,
+          _contentFingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentFingerprintMeta);
+    }
+    if (data.containsKey('question_type')) {
+      context.handle(
+        _questionTypeMeta,
+        questionType.isAcceptableOrUnknown(
+          data['question_type']!,
+          _questionTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_questionTypeMeta);
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    }
+    if (data.containsKey('topic')) {
+      context.handle(
+        _topicMeta,
+        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+      );
+    }
+    if (data.containsKey('last_seen_at')) {
+      context.handle(
+        _lastSeenAtMeta,
+        lastSeenAt.isAcceptableOrUnknown(
+          data['last_seen_at']!,
+          _lastSeenAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastSeenAtMeta);
+    }
+    if (data.containsKey('seen_count')) {
+      context.handle(
+        _seenCountMeta,
+        seenCount.isAcceptableOrUnknown(data['seen_count']!, _seenCountMeta),
+      );
+    }
+    if (data.containsKey('correct_count')) {
+      context.handle(
+        _correctCountMeta,
+        correctCount.isAcceptableOrUnknown(
+          data['correct_count']!,
+          _correctCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('wrong_count')) {
+      context.handle(
+        _wrongCountMeta,
+        wrongCount.isAcceptableOrUnknown(data['wrong_count']!, _wrongCountMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuizQuestionExposure map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuizQuestionExposure(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      canonicalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical_key'],
+      )!,
+      contentFingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_fingerprint'],
+      )!,
+      questionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_type'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      ),
+      topic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic'],
+      )!,
+      lastSeenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_seen_at'],
+      )!,
+      seenCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seen_count'],
+      )!,
+      correctCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct_count'],
+      )!,
+      wrongCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}wrong_count'],
+      )!,
+    );
+  }
+
+  @override
+  $QuizQuestionExposuresTable createAlias(String alias) {
+    return $QuizQuestionExposuresTable(attachedDatabase, alias);
+  }
+}
+
+class QuizQuestionExposure extends DataClass
+    implements Insertable<QuizQuestionExposure> {
+  final String id;
+  final String canonicalKey;
+  final String contentFingerprint;
+  final String questionType;
+  final String? sourceId;
+  final String topic;
+  final int lastSeenAt;
+  final int seenCount;
+  final int correctCount;
+  final int wrongCount;
+  const QuizQuestionExposure({
+    required this.id,
+    required this.canonicalKey,
+    required this.contentFingerprint,
+    required this.questionType,
+    this.sourceId,
+    required this.topic,
+    required this.lastSeenAt,
+    required this.seenCount,
+    required this.correctCount,
+    required this.wrongCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['canonical_key'] = Variable<String>(canonicalKey);
+    map['content_fingerprint'] = Variable<String>(contentFingerprint);
+    map['question_type'] = Variable<String>(questionType);
+    if (!nullToAbsent || sourceId != null) {
+      map['source_id'] = Variable<String>(sourceId);
+    }
+    map['topic'] = Variable<String>(topic);
+    map['last_seen_at'] = Variable<int>(lastSeenAt);
+    map['seen_count'] = Variable<int>(seenCount);
+    map['correct_count'] = Variable<int>(correctCount);
+    map['wrong_count'] = Variable<int>(wrongCount);
+    return map;
+  }
+
+  QuizQuestionExposuresCompanion toCompanion(bool nullToAbsent) {
+    return QuizQuestionExposuresCompanion(
+      id: Value(id),
+      canonicalKey: Value(canonicalKey),
+      contentFingerprint: Value(contentFingerprint),
+      questionType: Value(questionType),
+      sourceId: sourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceId),
+      topic: Value(topic),
+      lastSeenAt: Value(lastSeenAt),
+      seenCount: Value(seenCount),
+      correctCount: Value(correctCount),
+      wrongCount: Value(wrongCount),
+    );
+  }
+
+  factory QuizQuestionExposure.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuizQuestionExposure(
+      id: serializer.fromJson<String>(json['id']),
+      canonicalKey: serializer.fromJson<String>(json['canonicalKey']),
+      contentFingerprint: serializer.fromJson<String>(
+        json['contentFingerprint'],
+      ),
+      questionType: serializer.fromJson<String>(json['questionType']),
+      sourceId: serializer.fromJson<String?>(json['sourceId']),
+      topic: serializer.fromJson<String>(json['topic']),
+      lastSeenAt: serializer.fromJson<int>(json['lastSeenAt']),
+      seenCount: serializer.fromJson<int>(json['seenCount']),
+      correctCount: serializer.fromJson<int>(json['correctCount']),
+      wrongCount: serializer.fromJson<int>(json['wrongCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'canonicalKey': serializer.toJson<String>(canonicalKey),
+      'contentFingerprint': serializer.toJson<String>(contentFingerprint),
+      'questionType': serializer.toJson<String>(questionType),
+      'sourceId': serializer.toJson<String?>(sourceId),
+      'topic': serializer.toJson<String>(topic),
+      'lastSeenAt': serializer.toJson<int>(lastSeenAt),
+      'seenCount': serializer.toJson<int>(seenCount),
+      'correctCount': serializer.toJson<int>(correctCount),
+      'wrongCount': serializer.toJson<int>(wrongCount),
+    };
+  }
+
+  QuizQuestionExposure copyWith({
+    String? id,
+    String? canonicalKey,
+    String? contentFingerprint,
+    String? questionType,
+    Value<String?> sourceId = const Value.absent(),
+    String? topic,
+    int? lastSeenAt,
+    int? seenCount,
+    int? correctCount,
+    int? wrongCount,
+  }) => QuizQuestionExposure(
+    id: id ?? this.id,
+    canonicalKey: canonicalKey ?? this.canonicalKey,
+    contentFingerprint: contentFingerprint ?? this.contentFingerprint,
+    questionType: questionType ?? this.questionType,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
+    topic: topic ?? this.topic,
+    lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+    seenCount: seenCount ?? this.seenCount,
+    correctCount: correctCount ?? this.correctCount,
+    wrongCount: wrongCount ?? this.wrongCount,
+  );
+  QuizQuestionExposure copyWithCompanion(QuizQuestionExposuresCompanion data) {
+    return QuizQuestionExposure(
+      id: data.id.present ? data.id.value : this.id,
+      canonicalKey: data.canonicalKey.present
+          ? data.canonicalKey.value
+          : this.canonicalKey,
+      contentFingerprint: data.contentFingerprint.present
+          ? data.contentFingerprint.value
+          : this.contentFingerprint,
+      questionType: data.questionType.present
+          ? data.questionType.value
+          : this.questionType,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      topic: data.topic.present ? data.topic.value : this.topic,
+      lastSeenAt: data.lastSeenAt.present
+          ? data.lastSeenAt.value
+          : this.lastSeenAt,
+      seenCount: data.seenCount.present ? data.seenCount.value : this.seenCount,
+      correctCount: data.correctCount.present
+          ? data.correctCount.value
+          : this.correctCount,
+      wrongCount: data.wrongCount.present
+          ? data.wrongCount.value
+          : this.wrongCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizQuestionExposure(')
+          ..write('id: $id, ')
+          ..write('canonicalKey: $canonicalKey, ')
+          ..write('contentFingerprint: $contentFingerprint, ')
+          ..write('questionType: $questionType, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('topic: $topic, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('seenCount: $seenCount, ')
+          ..write('correctCount: $correctCount, ')
+          ..write('wrongCount: $wrongCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    canonicalKey,
+    contentFingerprint,
+    questionType,
+    sourceId,
+    topic,
+    lastSeenAt,
+    seenCount,
+    correctCount,
+    wrongCount,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuizQuestionExposure &&
+          other.id == this.id &&
+          other.canonicalKey == this.canonicalKey &&
+          other.contentFingerprint == this.contentFingerprint &&
+          other.questionType == this.questionType &&
+          other.sourceId == this.sourceId &&
+          other.topic == this.topic &&
+          other.lastSeenAt == this.lastSeenAt &&
+          other.seenCount == this.seenCount &&
+          other.correctCount == this.correctCount &&
+          other.wrongCount == this.wrongCount);
+}
+
+class QuizQuestionExposuresCompanion
+    extends UpdateCompanion<QuizQuestionExposure> {
+  final Value<String> id;
+  final Value<String> canonicalKey;
+  final Value<String> contentFingerprint;
+  final Value<String> questionType;
+  final Value<String?> sourceId;
+  final Value<String> topic;
+  final Value<int> lastSeenAt;
+  final Value<int> seenCount;
+  final Value<int> correctCount;
+  final Value<int> wrongCount;
+  final Value<int> rowid;
+  const QuizQuestionExposuresCompanion({
+    this.id = const Value.absent(),
+    this.canonicalKey = const Value.absent(),
+    this.contentFingerprint = const Value.absent(),
+    this.questionType = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.lastSeenAt = const Value.absent(),
+    this.seenCount = const Value.absent(),
+    this.correctCount = const Value.absent(),
+    this.wrongCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuizQuestionExposuresCompanion.insert({
+    required String id,
+    required String canonicalKey,
+    required String contentFingerprint,
+    required String questionType,
+    this.sourceId = const Value.absent(),
+    this.topic = const Value.absent(),
+    required int lastSeenAt,
+    this.seenCount = const Value.absent(),
+    this.correctCount = const Value.absent(),
+    this.wrongCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       canonicalKey = Value(canonicalKey),
+       contentFingerprint = Value(contentFingerprint),
+       questionType = Value(questionType),
+       lastSeenAt = Value(lastSeenAt);
+  static Insertable<QuizQuestionExposure> custom({
+    Expression<String>? id,
+    Expression<String>? canonicalKey,
+    Expression<String>? contentFingerprint,
+    Expression<String>? questionType,
+    Expression<String>? sourceId,
+    Expression<String>? topic,
+    Expression<int>? lastSeenAt,
+    Expression<int>? seenCount,
+    Expression<int>? correctCount,
+    Expression<int>? wrongCount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (canonicalKey != null) 'canonical_key': canonicalKey,
+      if (contentFingerprint != null) 'content_fingerprint': contentFingerprint,
+      if (questionType != null) 'question_type': questionType,
+      if (sourceId != null) 'source_id': sourceId,
+      if (topic != null) 'topic': topic,
+      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
+      if (seenCount != null) 'seen_count': seenCount,
+      if (correctCount != null) 'correct_count': correctCount,
+      if (wrongCount != null) 'wrong_count': wrongCount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuizQuestionExposuresCompanion copyWith({
+    Value<String>? id,
+    Value<String>? canonicalKey,
+    Value<String>? contentFingerprint,
+    Value<String>? questionType,
+    Value<String?>? sourceId,
+    Value<String>? topic,
+    Value<int>? lastSeenAt,
+    Value<int>? seenCount,
+    Value<int>? correctCount,
+    Value<int>? wrongCount,
+    Value<int>? rowid,
+  }) {
+    return QuizQuestionExposuresCompanion(
+      id: id ?? this.id,
+      canonicalKey: canonicalKey ?? this.canonicalKey,
+      contentFingerprint: contentFingerprint ?? this.contentFingerprint,
+      questionType: questionType ?? this.questionType,
+      sourceId: sourceId ?? this.sourceId,
+      topic: topic ?? this.topic,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+      seenCount: seenCount ?? this.seenCount,
+      correctCount: correctCount ?? this.correctCount,
+      wrongCount: wrongCount ?? this.wrongCount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (canonicalKey.present) {
+      map['canonical_key'] = Variable<String>(canonicalKey.value);
+    }
+    if (contentFingerprint.present) {
+      map['content_fingerprint'] = Variable<String>(contentFingerprint.value);
+    }
+    if (questionType.present) {
+      map['question_type'] = Variable<String>(questionType.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
+    if (lastSeenAt.present) {
+      map['last_seen_at'] = Variable<int>(lastSeenAt.value);
+    }
+    if (seenCount.present) {
+      map['seen_count'] = Variable<int>(seenCount.value);
+    }
+    if (correctCount.present) {
+      map['correct_count'] = Variable<int>(correctCount.value);
+    }
+    if (wrongCount.present) {
+      map['wrong_count'] = Variable<int>(wrongCount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizQuestionExposuresCompanion(')
+          ..write('id: $id, ')
+          ..write('canonicalKey: $canonicalKey, ')
+          ..write('contentFingerprint: $contentFingerprint, ')
+          ..write('questionType: $questionType, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('topic: $topic, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('seenCount: $seenCount, ')
+          ..write('correctCount: $correctCount, ')
+          ..write('wrongCount: $wrongCount, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16972,6 +19165,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $InteractiveQuizzesTable(this);
   late final $QuizQuestionsTable quizQuestions = $QuizQuestionsTable(this);
   late final $QuizAttemptsTable quizAttempts = $QuizAttemptsTable(this);
+  late final $QuizAttemptAnswersTable quizAttemptAnswers =
+      $QuizAttemptAnswersTable(this);
+  late final $QuizQuestionExposuresTable quizQuestionExposures =
+      $QuizQuestionExposuresTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -17007,6 +19204,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     interactiveQuizzes,
     quizQuestions,
     quizAttempts,
+    quizAttemptAnswers,
+    quizQuestionExposures,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17240,6 +19439,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('quiz_attempts', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'quiz_attempts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('quiz_attempt_answers', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'quiz_questions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('quiz_attempt_answers', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -29783,6 +31996,8 @@ typedef $$ChatConversationsTableCreateCompanionBuilder =
       required String title,
       Value<String> sessionType,
       Value<String> selectedDocumentIdsJson,
+      Value<String> professorConfigJson,
+      Value<String> learningMemoryJson,
       required String providerId,
       required String modelId,
       required int createdAt,
@@ -29796,6 +32011,8 @@ typedef $$ChatConversationsTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String> sessionType,
       Value<String> selectedDocumentIdsJson,
+      Value<String> professorConfigJson,
+      Value<String> learningMemoryJson,
       Value<String> providerId,
       Value<String> modelId,
       Value<int> createdAt,
@@ -29893,6 +32110,16 @@ class $$ChatConversationsTableFilterComposer
 
   ColumnFilters<String> get selectedDocumentIdsJson => $composableBuilder(
     column: $table.selectedDocumentIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get professorConfigJson => $composableBuilder(
+    column: $table.professorConfigJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get learningMemoryJson => $composableBuilder(
+    column: $table.learningMemoryJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -30002,6 +32229,16 @@ class $$ChatConversationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get professorConfigJson => $composableBuilder(
+    column: $table.professorConfigJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get learningMemoryJson => $composableBuilder(
+    column: $table.learningMemoryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get providerId => $composableBuilder(
     column: $table.providerId,
     builder: (column) => ColumnOrderings(column),
@@ -30050,6 +32287,16 @@ class $$ChatConversationsTableAnnotationComposer
 
   GeneratedColumn<String> get selectedDocumentIdsJson => $composableBuilder(
     column: $table.selectedDocumentIdsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get professorConfigJson => $composableBuilder(
+    column: $table.professorConfigJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get learningMemoryJson => $composableBuilder(
+    column: $table.learningMemoryJson,
     builder: (column) => column,
   );
 
@@ -30162,6 +32409,8 @@ class $$ChatConversationsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> sessionType = const Value.absent(),
                 Value<String> selectedDocumentIdsJson = const Value.absent(),
+                Value<String> professorConfigJson = const Value.absent(),
+                Value<String> learningMemoryJson = const Value.absent(),
                 Value<String> providerId = const Value.absent(),
                 Value<String> modelId = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -30173,6 +32422,8 @@ class $$ChatConversationsTableTableManager
                 title: title,
                 sessionType: sessionType,
                 selectedDocumentIdsJson: selectedDocumentIdsJson,
+                professorConfigJson: professorConfigJson,
+                learningMemoryJson: learningMemoryJson,
                 providerId: providerId,
                 modelId: modelId,
                 createdAt: createdAt,
@@ -30186,6 +32437,8 @@ class $$ChatConversationsTableTableManager
                 required String title,
                 Value<String> sessionType = const Value.absent(),
                 Value<String> selectedDocumentIdsJson = const Value.absent(),
+                Value<String> professorConfigJson = const Value.absent(),
+                Value<String> learningMemoryJson = const Value.absent(),
                 required String providerId,
                 required String modelId,
                 required int createdAt,
@@ -30197,6 +32450,8 @@ class $$ChatConversationsTableTableManager
                 title: title,
                 sessionType: sessionType,
                 selectedDocumentIdsJson: selectedDocumentIdsJson,
+                professorConfigJson: professorConfigJson,
+                learningMemoryJson: learningMemoryJson,
                 providerId: providerId,
                 modelId: modelId,
                 createdAt: createdAt,
@@ -31080,6 +33335,9 @@ typedef $$InteractiveQuizzesTableCreateCompanionBuilder =
       required String id,
       required String title,
       Value<String?> sourceDocumentId,
+      Value<String> sourceIdsJson,
+      Value<String> quizConfigJson,
+      Value<String?> limitedSourceWarning,
       Value<String> difficulty,
       Value<int?> timerSeconds,
       Value<bool> isRemediation,
@@ -31091,6 +33349,9 @@ typedef $$InteractiveQuizzesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> title,
       Value<String?> sourceDocumentId,
+      Value<String> sourceIdsJson,
+      Value<String> quizConfigJson,
+      Value<String?> limitedSourceWarning,
       Value<String> difficulty,
       Value<int?> timerSeconds,
       Value<bool> isRemediation,
@@ -31192,6 +33453,21 @@ class $$InteractiveQuizzesTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceIdsJson => $composableBuilder(
+    column: $table.sourceIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quizConfigJson => $composableBuilder(
+    column: $table.quizConfigJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get limitedSourceWarning => $composableBuilder(
+    column: $table.limitedSourceWarning,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31308,6 +33584,21 @@ class $$InteractiveQuizzesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sourceIdsJson => $composableBuilder(
+    column: $table.sourceIdsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quizConfigJson => $composableBuilder(
+    column: $table.quizConfigJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get limitedSourceWarning => $composableBuilder(
+    column: $table.limitedSourceWarning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get difficulty => $composableBuilder(
     column: $table.difficulty,
     builder: (column) => ColumnOrderings(column),
@@ -31366,6 +33657,21 @@ class $$InteractiveQuizzesTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceIdsJson => $composableBuilder(
+    column: $table.sourceIdsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get quizConfigJson => $composableBuilder(
+    column: $table.quizConfigJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get limitedSourceWarning => $composableBuilder(
+    column: $table.limitedSourceWarning,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get difficulty => $composableBuilder(
     column: $table.difficulty,
@@ -31499,6 +33805,9 @@ class $$InteractiveQuizzesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> sourceDocumentId = const Value.absent(),
+                Value<String> sourceIdsJson = const Value.absent(),
+                Value<String> quizConfigJson = const Value.absent(),
+                Value<String?> limitedSourceWarning = const Value.absent(),
                 Value<String> difficulty = const Value.absent(),
                 Value<int?> timerSeconds = const Value.absent(),
                 Value<bool> isRemediation = const Value.absent(),
@@ -31508,6 +33817,9 @@ class $$InteractiveQuizzesTableTableManager
                 id: id,
                 title: title,
                 sourceDocumentId: sourceDocumentId,
+                sourceIdsJson: sourceIdsJson,
+                quizConfigJson: quizConfigJson,
+                limitedSourceWarning: limitedSourceWarning,
                 difficulty: difficulty,
                 timerSeconds: timerSeconds,
                 isRemediation: isRemediation,
@@ -31519,6 +33831,9 @@ class $$InteractiveQuizzesTableTableManager
                 required String id,
                 required String title,
                 Value<String?> sourceDocumentId = const Value.absent(),
+                Value<String> sourceIdsJson = const Value.absent(),
+                Value<String> quizConfigJson = const Value.absent(),
+                Value<String?> limitedSourceWarning = const Value.absent(),
                 Value<String> difficulty = const Value.absent(),
                 Value<int?> timerSeconds = const Value.absent(),
                 Value<bool> isRemediation = const Value.absent(),
@@ -31528,6 +33843,9 @@ class $$InteractiveQuizzesTableTableManager
                 id: id,
                 title: title,
                 sourceDocumentId: sourceDocumentId,
+                sourceIdsJson: sourceIdsJson,
+                quizConfigJson: quizConfigJson,
+                limitedSourceWarning: limitedSourceWarning,
                 difficulty: difficulty,
                 timerSeconds: timerSeconds,
                 isRemediation: isRemediation,
@@ -31669,6 +33987,9 @@ typedef $$QuizQuestionsTableCreateCompanionBuilder =
       required String correctAnswerJson,
       required String explanation,
       Value<String> difficulty,
+      Value<String> canonicalKey,
+      Value<String> contentFingerprint,
+      Value<String> topic,
       Value<String?> sourceDocumentId,
       Value<String?> sourceChunkId,
       Value<String?> sourceLocatorJson,
@@ -31685,6 +34006,9 @@ typedef $$QuizQuestionsTableUpdateCompanionBuilder =
       Value<String> correctAnswerJson,
       Value<String> explanation,
       Value<String> difficulty,
+      Value<String> canonicalKey,
+      Value<String> contentFingerprint,
+      Value<String> topic,
       Value<String?> sourceDocumentId,
       Value<String?> sourceChunkId,
       Value<String?> sourceLocatorJson,
@@ -31715,6 +34039,30 @@ final class $$QuizQuestionsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$QuizAttemptAnswersTable, List<QuizAttemptAnswer>>
+  _quizAttemptAnswersRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.quizAttemptAnswers,
+        aliasName: $_aliasNameGenerator(
+          db.quizQuestions.id,
+          db.quizAttemptAnswers.questionId,
+        ),
+      );
+
+  $$QuizAttemptAnswersTableProcessedTableManager get quizAttemptAnswersRefs {
+    final manager = $$QuizAttemptAnswersTableTableManager(
+      $_db,
+      $_db.quizAttemptAnswers,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _quizAttemptAnswersRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -31768,6 +34116,21 @@ class $$QuizQuestionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentFingerprint => $composableBuilder(
+    column: $table.contentFingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get sourceDocumentId => $composableBuilder(
     column: $table.sourceDocumentId,
     builder: (column) => ColumnFilters(column),
@@ -31804,6 +34167,31 @@ class $$QuizQuestionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> quizAttemptAnswersRefs(
+    Expression<bool> Function($$QuizAttemptAnswersTableFilterComposer f) f,
+  ) {
+    final $$QuizAttemptAnswersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quizAttemptAnswers,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptAnswersTableFilterComposer(
+            $db: $db,
+            $table: $db.quizAttemptAnswers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -31853,6 +34241,21 @@ class $$QuizQuestionsTableOrderingComposer
 
   ColumnOrderings<String> get difficulty => $composableBuilder(
     column: $table.difficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentFingerprint => $composableBuilder(
+    column: $table.contentFingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topic => $composableBuilder(
+    column: $table.topic,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -31940,6 +34343,19 @@ class $$QuizQuestionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentFingerprint => $composableBuilder(
+    column: $table.contentFingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get topic =>
+      $composableBuilder(column: $table.topic, builder: (column) => column);
+
   GeneratedColumn<String> get sourceDocumentId => $composableBuilder(
     column: $table.sourceDocumentId,
     builder: (column) => column,
@@ -31978,6 +34394,32 @@ class $$QuizQuestionsTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> quizAttemptAnswersRefs<T extends Object>(
+    Expression<T> Function($$QuizAttemptAnswersTableAnnotationComposer a) f,
+  ) {
+    final $$QuizAttemptAnswersTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.quizAttemptAnswers,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuizAttemptAnswersTableAnnotationComposer(
+                $db: $db,
+                $table: $db.quizAttemptAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$QuizQuestionsTableTableManager
@@ -31993,7 +34435,7 @@ class $$QuizQuestionsTableTableManager
           $$QuizQuestionsTableUpdateCompanionBuilder,
           (QuizQuestion, $$QuizQuestionsTableReferences),
           QuizQuestion,
-          PrefetchHooks Function({bool quizId})
+          PrefetchHooks Function({bool quizId, bool quizAttemptAnswersRefs})
         > {
   $$QuizQuestionsTableTableManager(_$AppDatabase db, $QuizQuestionsTable table)
     : super(
@@ -32017,6 +34459,9 @@ class $$QuizQuestionsTableTableManager
                 Value<String> correctAnswerJson = const Value.absent(),
                 Value<String> explanation = const Value.absent(),
                 Value<String> difficulty = const Value.absent(),
+                Value<String> canonicalKey = const Value.absent(),
+                Value<String> contentFingerprint = const Value.absent(),
+                Value<String> topic = const Value.absent(),
                 Value<String?> sourceDocumentId = const Value.absent(),
                 Value<String?> sourceChunkId = const Value.absent(),
                 Value<String?> sourceLocatorJson = const Value.absent(),
@@ -32031,6 +34476,9 @@ class $$QuizQuestionsTableTableManager
                 correctAnswerJson: correctAnswerJson,
                 explanation: explanation,
                 difficulty: difficulty,
+                canonicalKey: canonicalKey,
+                contentFingerprint: contentFingerprint,
+                topic: topic,
                 sourceDocumentId: sourceDocumentId,
                 sourceChunkId: sourceChunkId,
                 sourceLocatorJson: sourceLocatorJson,
@@ -32047,6 +34495,9 @@ class $$QuizQuestionsTableTableManager
                 required String correctAnswerJson,
                 required String explanation,
                 Value<String> difficulty = const Value.absent(),
+                Value<String> canonicalKey = const Value.absent(),
+                Value<String> contentFingerprint = const Value.absent(),
+                Value<String> topic = const Value.absent(),
                 Value<String?> sourceDocumentId = const Value.absent(),
                 Value<String?> sourceChunkId = const Value.absent(),
                 Value<String?> sourceLocatorJson = const Value.absent(),
@@ -32061,6 +34512,9 @@ class $$QuizQuestionsTableTableManager
                 correctAnswerJson: correctAnswerJson,
                 explanation: explanation,
                 difficulty: difficulty,
+                canonicalKey: canonicalKey,
+                contentFingerprint: contentFingerprint,
+                topic: topic,
                 sourceDocumentId: sourceDocumentId,
                 sourceChunkId: sourceChunkId,
                 sourceLocatorJson: sourceLocatorJson,
@@ -32074,47 +34528,74 @@ class $$QuizQuestionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({quizId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (quizId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.quizId,
-                                referencedTable: $$QuizQuestionsTableReferences
-                                    ._quizIdTable(db),
-                                referencedColumn: $$QuizQuestionsTableReferences
-                                    ._quizIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({quizId = false, quizAttemptAnswersRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (quizAttemptAnswersRefs) db.quizAttemptAnswers,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (quizId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.quizId,
+                                    referencedTable:
+                                        $$QuizQuestionsTableReferences
+                                            ._quizIdTable(db),
+                                    referencedColumn:
+                                        $$QuizQuestionsTableReferences
+                                            ._quizIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (quizAttemptAnswersRefs)
+                        await $_getPrefetchedData<
+                          QuizQuestion,
+                          $QuizQuestionsTable,
+                          QuizAttemptAnswer
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuizQuestionsTableReferences
+                              ._quizAttemptAnswersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuizQuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quizAttemptAnswersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.questionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -32131,7 +34612,7 @@ typedef $$QuizQuestionsTableProcessedTableManager =
       $$QuizQuestionsTableUpdateCompanionBuilder,
       (QuizQuestion, $$QuizQuestionsTableReferences),
       QuizQuestion,
-      PrefetchHooks Function({bool quizId})
+      PrefetchHooks Function({bool quizId, bool quizAttemptAnswersRefs})
     >;
 typedef $$QuizAttemptsTableCreateCompanionBuilder =
     QuizAttemptsCompanion Function({
@@ -32144,6 +34625,11 @@ typedef $$QuizAttemptsTableCreateCompanionBuilder =
       required int correctCount,
       required double scorePercent,
       required String answersJson,
+      Value<String> status,
+      Value<int> currentQuestionIndex,
+      Value<String> quizConfigJson,
+      Value<bool> isLocked,
+      Value<int> updatedAt,
       Value<bool> isRemediation,
       Value<int> rowid,
     });
@@ -32158,6 +34644,11 @@ typedef $$QuizAttemptsTableUpdateCompanionBuilder =
       Value<int> correctCount,
       Value<double> scorePercent,
       Value<String> answersJson,
+      Value<String> status,
+      Value<int> currentQuestionIndex,
+      Value<String> quizConfigJson,
+      Value<bool> isLocked,
+      Value<int> updatedAt,
       Value<bool> isRemediation,
       Value<int> rowid,
     });
@@ -32182,6 +34673,30 @@ final class $$QuizAttemptsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$QuizAttemptAnswersTable, List<QuizAttemptAnswer>>
+  _quizAttemptAnswersRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.quizAttemptAnswers,
+        aliasName: $_aliasNameGenerator(
+          db.quizAttempts.id,
+          db.quizAttemptAnswers.attemptId,
+        ),
+      );
+
+  $$QuizAttemptAnswersTableProcessedTableManager get quizAttemptAnswersRefs {
+    final manager = $$QuizAttemptAnswersTableTableManager(
+      $_db,
+      $_db.quizAttemptAnswers,
+    ).filter((f) => f.attemptId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _quizAttemptAnswersRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -32235,6 +34750,31 @@ class $$QuizAttemptsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentQuestionIndex => $composableBuilder(
+    column: $table.currentQuestionIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quizConfigJson => $composableBuilder(
+    column: $table.quizConfigJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLocked => $composableBuilder(
+    column: $table.isLocked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get isRemediation => $composableBuilder(
     column: $table.isRemediation,
     builder: (column) => ColumnFilters(column),
@@ -32261,6 +34801,31 @@ class $$QuizAttemptsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> quizAttemptAnswersRefs(
+    Expression<bool> Function($$QuizAttemptAnswersTableFilterComposer f) f,
+  ) {
+    final $$QuizAttemptAnswersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quizAttemptAnswers,
+      getReferencedColumn: (t) => t.attemptId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptAnswersTableFilterComposer(
+            $db: $db,
+            $table: $db.quizAttemptAnswers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -32310,6 +34875,31 @@ class $$QuizAttemptsTableOrderingComposer
 
   ColumnOrderings<String> get answersJson => $composableBuilder(
     column: $table.answersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentQuestionIndex => $composableBuilder(
+    column: $table.currentQuestionIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quizConfigJson => $composableBuilder(
+    column: $table.quizConfigJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isLocked => $composableBuilder(
+    column: $table.isLocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -32387,6 +34977,25 @@ class $$QuizAttemptsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get currentQuestionIndex => $composableBuilder(
+    column: $table.currentQuestionIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get quizConfigJson => $composableBuilder(
+    column: $table.quizConfigJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isLocked =>
+      $composableBuilder(column: $table.isLocked, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
   GeneratedColumn<bool> get isRemediation => $composableBuilder(
     column: $table.isRemediation,
     builder: (column) => column,
@@ -32415,6 +35024,32 @@ class $$QuizAttemptsTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> quizAttemptAnswersRefs<T extends Object>(
+    Expression<T> Function($$QuizAttemptAnswersTableAnnotationComposer a) f,
+  ) {
+    final $$QuizAttemptAnswersTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.quizAttemptAnswers,
+          getReferencedColumn: (t) => t.attemptId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuizAttemptAnswersTableAnnotationComposer(
+                $db: $db,
+                $table: $db.quizAttemptAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$QuizAttemptsTableTableManager
@@ -32430,7 +35065,7 @@ class $$QuizAttemptsTableTableManager
           $$QuizAttemptsTableUpdateCompanionBuilder,
           (QuizAttempt, $$QuizAttemptsTableReferences),
           QuizAttempt,
-          PrefetchHooks Function({bool quizId})
+          PrefetchHooks Function({bool quizId, bool quizAttemptAnswersRefs})
         > {
   $$QuizAttemptsTableTableManager(_$AppDatabase db, $QuizAttemptsTable table)
     : super(
@@ -32454,6 +35089,11 @@ class $$QuizAttemptsTableTableManager
                 Value<int> correctCount = const Value.absent(),
                 Value<double> scorePercent = const Value.absent(),
                 Value<String> answersJson = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> currentQuestionIndex = const Value.absent(),
+                Value<String> quizConfigJson = const Value.absent(),
+                Value<bool> isLocked = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<bool> isRemediation = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuizAttemptsCompanion(
@@ -32466,6 +35106,11 @@ class $$QuizAttemptsTableTableManager
                 correctCount: correctCount,
                 scorePercent: scorePercent,
                 answersJson: answersJson,
+                status: status,
+                currentQuestionIndex: currentQuestionIndex,
+                quizConfigJson: quizConfigJson,
+                isLocked: isLocked,
+                updatedAt: updatedAt,
                 isRemediation: isRemediation,
                 rowid: rowid,
               ),
@@ -32480,6 +35125,11 @@ class $$QuizAttemptsTableTableManager
                 required int correctCount,
                 required double scorePercent,
                 required String answersJson,
+                Value<String> status = const Value.absent(),
+                Value<int> currentQuestionIndex = const Value.absent(),
+                Value<String> quizConfigJson = const Value.absent(),
+                Value<bool> isLocked = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
                 Value<bool> isRemediation = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuizAttemptsCompanion.insert(
@@ -32492,6 +35142,11 @@ class $$QuizAttemptsTableTableManager
                 correctCount: correctCount,
                 scorePercent: scorePercent,
                 answersJson: answersJson,
+                status: status,
+                currentQuestionIndex: currentQuestionIndex,
+                quizConfigJson: quizConfigJson,
+                isLocked: isLocked,
+                updatedAt: updatedAt,
                 isRemediation: isRemediation,
                 rowid: rowid,
               ),
@@ -32503,7 +35158,656 @@ class $$QuizAttemptsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({quizId = false}) {
+          prefetchHooksCallback:
+              ({quizId = false, quizAttemptAnswersRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (quizAttemptAnswersRefs) db.quizAttemptAnswers,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (quizId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.quizId,
+                                    referencedTable:
+                                        $$QuizAttemptsTableReferences
+                                            ._quizIdTable(db),
+                                    referencedColumn:
+                                        $$QuizAttemptsTableReferences
+                                            ._quizIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (quizAttemptAnswersRefs)
+                        await $_getPrefetchedData<
+                          QuizAttempt,
+                          $QuizAttemptsTable,
+                          QuizAttemptAnswer
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuizAttemptsTableReferences
+                              ._quizAttemptAnswersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuizAttemptsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quizAttemptAnswersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.attemptId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$QuizAttemptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuizAttemptsTable,
+      QuizAttempt,
+      $$QuizAttemptsTableFilterComposer,
+      $$QuizAttemptsTableOrderingComposer,
+      $$QuizAttemptsTableAnnotationComposer,
+      $$QuizAttemptsTableCreateCompanionBuilder,
+      $$QuizAttemptsTableUpdateCompanionBuilder,
+      (QuizAttempt, $$QuizAttemptsTableReferences),
+      QuizAttempt,
+      PrefetchHooks Function({bool quizId, bool quizAttemptAnswersRefs})
+    >;
+typedef $$QuizAttemptAnswersTableCreateCompanionBuilder =
+    QuizAttemptAnswersCompanion Function({
+      required String id,
+      required String attemptId,
+      required String questionId,
+      required String questionType,
+      Value<String?> userAnswerJson,
+      required String correctAnswerJson,
+      Value<bool> isCorrect,
+      Value<double> earnedScore,
+      required int answeredAt,
+      Value<int> timeSpentSeconds,
+      Value<bool> skipped,
+      Value<String> explanation,
+      Value<String> topic,
+      Value<String> sourceTitle,
+      Value<String?> sourceLocatorJson,
+      Value<int> rowid,
+    });
+typedef $$QuizAttemptAnswersTableUpdateCompanionBuilder =
+    QuizAttemptAnswersCompanion Function({
+      Value<String> id,
+      Value<String> attemptId,
+      Value<String> questionId,
+      Value<String> questionType,
+      Value<String?> userAnswerJson,
+      Value<String> correctAnswerJson,
+      Value<bool> isCorrect,
+      Value<double> earnedScore,
+      Value<int> answeredAt,
+      Value<int> timeSpentSeconds,
+      Value<bool> skipped,
+      Value<String> explanation,
+      Value<String> topic,
+      Value<String> sourceTitle,
+      Value<String?> sourceLocatorJson,
+      Value<int> rowid,
+    });
+
+final class $$QuizAttemptAnswersTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $QuizAttemptAnswersTable,
+          QuizAttemptAnswer
+        > {
+  $$QuizAttemptAnswersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuizAttemptsTable _attemptIdTable(_$AppDatabase db) =>
+      db.quizAttempts.createAlias(
+        $_aliasNameGenerator(
+          db.quizAttemptAnswers.attemptId,
+          db.quizAttempts.id,
+        ),
+      );
+
+  $$QuizAttemptsTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$QuizAttemptsTableTableManager(
+      $_db,
+      $_db.quizAttempts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuizQuestionsTable _questionIdTable(_$AppDatabase db) =>
+      db.quizQuestions.createAlias(
+        $_aliasNameGenerator(
+          db.quizAttemptAnswers.questionId,
+          db.quizQuestions.id,
+        ),
+      );
+
+  $$QuizQuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<String>('question_id')!;
+
+    final manager = $$QuizQuestionsTableTableManager(
+      $_db,
+      $_db.quizQuestions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuizAttemptAnswersTableFilterComposer
+    extends Composer<_$AppDatabase, $QuizAttemptAnswersTable> {
+  $$QuizAttemptAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userAnswerJson => $composableBuilder(
+    column: $table.userAnswerJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctAnswerJson => $composableBuilder(
+    column: $table.correctAnswerJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCorrect => $composableBuilder(
+    column: $table.isCorrect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get earnedScore => $composableBuilder(
+    column: $table.earnedScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timeSpentSeconds => $composableBuilder(
+    column: $table.timeSpentSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get skipped => $composableBuilder(
+    column: $table.skipped,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceTitle => $composableBuilder(
+    column: $table.sourceTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceLocatorJson => $composableBuilder(
+    column: $table.sourceLocatorJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuizAttemptsTableFilterComposer get attemptId {
+    final $$QuizAttemptsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.quizAttempts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptsTableFilterComposer(
+            $db: $db,
+            $table: $db.quizAttempts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuizQuestionsTableFilterComposer get questionId {
+    final $$QuizQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.quizQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizQuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.quizQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuizAttemptAnswersTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuizAttemptAnswersTable> {
+  $$QuizAttemptAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userAnswerJson => $composableBuilder(
+    column: $table.userAnswerJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctAnswerJson => $composableBuilder(
+    column: $table.correctAnswerJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCorrect => $composableBuilder(
+    column: $table.isCorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get earnedScore => $composableBuilder(
+    column: $table.earnedScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timeSpentSeconds => $composableBuilder(
+    column: $table.timeSpentSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get skipped => $composableBuilder(
+    column: $table.skipped,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceTitle => $composableBuilder(
+    column: $table.sourceTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceLocatorJson => $composableBuilder(
+    column: $table.sourceLocatorJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuizAttemptsTableOrderingComposer get attemptId {
+    final $$QuizAttemptsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.quizAttempts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptsTableOrderingComposer(
+            $db: $db,
+            $table: $db.quizAttempts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuizQuestionsTableOrderingComposer get questionId {
+    final $$QuizQuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.quizQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizQuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.quizQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuizAttemptAnswersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuizAttemptAnswersTable> {
+  $$QuizAttemptAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userAnswerJson => $composableBuilder(
+    column: $table.userAnswerJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctAnswerJson => $composableBuilder(
+    column: $table.correctAnswerJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCorrect =>
+      $composableBuilder(column: $table.isCorrect, builder: (column) => column);
+
+  GeneratedColumn<double> get earnedScore => $composableBuilder(
+    column: $table.earnedScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get timeSpentSeconds => $composableBuilder(
+    column: $table.timeSpentSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get skipped =>
+      $composableBuilder(column: $table.skipped, builder: (column) => column);
+
+  GeneratedColumn<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get topic =>
+      $composableBuilder(column: $table.topic, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceTitle => $composableBuilder(
+    column: $table.sourceTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceLocatorJson => $composableBuilder(
+    column: $table.sourceLocatorJson,
+    builder: (column) => column,
+  );
+
+  $$QuizAttemptsTableAnnotationComposer get attemptId {
+    final $$QuizAttemptsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.quizAttempts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizAttemptsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quizAttempts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuizQuestionsTableAnnotationComposer get questionId {
+    final $$QuizQuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.quizQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuizQuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quizQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuizAttemptAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuizAttemptAnswersTable,
+          QuizAttemptAnswer,
+          $$QuizAttemptAnswersTableFilterComposer,
+          $$QuizAttemptAnswersTableOrderingComposer,
+          $$QuizAttemptAnswersTableAnnotationComposer,
+          $$QuizAttemptAnswersTableCreateCompanionBuilder,
+          $$QuizAttemptAnswersTableUpdateCompanionBuilder,
+          (QuizAttemptAnswer, $$QuizAttemptAnswersTableReferences),
+          QuizAttemptAnswer,
+          PrefetchHooks Function({bool attemptId, bool questionId})
+        > {
+  $$QuizAttemptAnswersTableTableManager(
+    _$AppDatabase db,
+    $QuizAttemptAnswersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuizAttemptAnswersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuizAttemptAnswersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuizAttemptAnswersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> attemptId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<String> questionType = const Value.absent(),
+                Value<String?> userAnswerJson = const Value.absent(),
+                Value<String> correctAnswerJson = const Value.absent(),
+                Value<bool> isCorrect = const Value.absent(),
+                Value<double> earnedScore = const Value.absent(),
+                Value<int> answeredAt = const Value.absent(),
+                Value<int> timeSpentSeconds = const Value.absent(),
+                Value<bool> skipped = const Value.absent(),
+                Value<String> explanation = const Value.absent(),
+                Value<String> topic = const Value.absent(),
+                Value<String> sourceTitle = const Value.absent(),
+                Value<String?> sourceLocatorJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuizAttemptAnswersCompanion(
+                id: id,
+                attemptId: attemptId,
+                questionId: questionId,
+                questionType: questionType,
+                userAnswerJson: userAnswerJson,
+                correctAnswerJson: correctAnswerJson,
+                isCorrect: isCorrect,
+                earnedScore: earnedScore,
+                answeredAt: answeredAt,
+                timeSpentSeconds: timeSpentSeconds,
+                skipped: skipped,
+                explanation: explanation,
+                topic: topic,
+                sourceTitle: sourceTitle,
+                sourceLocatorJson: sourceLocatorJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String attemptId,
+                required String questionId,
+                required String questionType,
+                Value<String?> userAnswerJson = const Value.absent(),
+                required String correctAnswerJson,
+                Value<bool> isCorrect = const Value.absent(),
+                Value<double> earnedScore = const Value.absent(),
+                required int answeredAt,
+                Value<int> timeSpentSeconds = const Value.absent(),
+                Value<bool> skipped = const Value.absent(),
+                Value<String> explanation = const Value.absent(),
+                Value<String> topic = const Value.absent(),
+                Value<String> sourceTitle = const Value.absent(),
+                Value<String?> sourceLocatorJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuizAttemptAnswersCompanion.insert(
+                id: id,
+                attemptId: attemptId,
+                questionId: questionId,
+                questionType: questionType,
+                userAnswerJson: userAnswerJson,
+                correctAnswerJson: correctAnswerJson,
+                isCorrect: isCorrect,
+                earnedScore: earnedScore,
+                answeredAt: answeredAt,
+                timeSpentSeconds: timeSpentSeconds,
+                skipped: skipped,
+                explanation: explanation,
+                topic: topic,
+                sourceTitle: sourceTitle,
+                sourceLocatorJson: sourceLocatorJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$QuizAttemptAnswersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false, questionId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -32523,16 +35827,33 @@ class $$QuizAttemptsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (quizId) {
+                    if (attemptId) {
                       state =
                           state.withJoin(
                                 currentTable: table,
-                                currentColumn: table.quizId,
-                                referencedTable: $$QuizAttemptsTableReferences
-                                    ._quizIdTable(db),
-                                referencedColumn: $$QuizAttemptsTableReferences
-                                    ._quizIdTable(db)
-                                    .id,
+                                currentColumn: table.attemptId,
+                                referencedTable:
+                                    $$QuizAttemptAnswersTableReferences
+                                        ._attemptIdTable(db),
+                                referencedColumn:
+                                    $$QuizAttemptAnswersTableReferences
+                                        ._attemptIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (questionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.questionId,
+                                referencedTable:
+                                    $$QuizAttemptAnswersTableReferences
+                                        ._questionIdTable(db),
+                                referencedColumn:
+                                    $$QuizAttemptAnswersTableReferences
+                                        ._questionIdTable(db)
+                                        .id,
                               )
                               as T;
                     }
@@ -32548,19 +35869,345 @@ class $$QuizAttemptsTableTableManager
       );
 }
 
-typedef $$QuizAttemptsTableProcessedTableManager =
+typedef $$QuizAttemptAnswersTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $QuizAttemptsTable,
-      QuizAttempt,
-      $$QuizAttemptsTableFilterComposer,
-      $$QuizAttemptsTableOrderingComposer,
-      $$QuizAttemptsTableAnnotationComposer,
-      $$QuizAttemptsTableCreateCompanionBuilder,
-      $$QuizAttemptsTableUpdateCompanionBuilder,
-      (QuizAttempt, $$QuizAttemptsTableReferences),
-      QuizAttempt,
-      PrefetchHooks Function({bool quizId})
+      $QuizAttemptAnswersTable,
+      QuizAttemptAnswer,
+      $$QuizAttemptAnswersTableFilterComposer,
+      $$QuizAttemptAnswersTableOrderingComposer,
+      $$QuizAttemptAnswersTableAnnotationComposer,
+      $$QuizAttemptAnswersTableCreateCompanionBuilder,
+      $$QuizAttemptAnswersTableUpdateCompanionBuilder,
+      (QuizAttemptAnswer, $$QuizAttemptAnswersTableReferences),
+      QuizAttemptAnswer,
+      PrefetchHooks Function({bool attemptId, bool questionId})
+    >;
+typedef $$QuizQuestionExposuresTableCreateCompanionBuilder =
+    QuizQuestionExposuresCompanion Function({
+      required String id,
+      required String canonicalKey,
+      required String contentFingerprint,
+      required String questionType,
+      Value<String?> sourceId,
+      Value<String> topic,
+      required int lastSeenAt,
+      Value<int> seenCount,
+      Value<int> correctCount,
+      Value<int> wrongCount,
+      Value<int> rowid,
+    });
+typedef $$QuizQuestionExposuresTableUpdateCompanionBuilder =
+    QuizQuestionExposuresCompanion Function({
+      Value<String> id,
+      Value<String> canonicalKey,
+      Value<String> contentFingerprint,
+      Value<String> questionType,
+      Value<String?> sourceId,
+      Value<String> topic,
+      Value<int> lastSeenAt,
+      Value<int> seenCount,
+      Value<int> correctCount,
+      Value<int> wrongCount,
+      Value<int> rowid,
+    });
+
+class $$QuizQuestionExposuresTableFilterComposer
+    extends Composer<_$AppDatabase, $QuizQuestionExposuresTable> {
+  $$QuizQuestionExposuresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentFingerprint => $composableBuilder(
+    column: $table.contentFingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seenCount => $composableBuilder(
+    column: $table.seenCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctCount => $composableBuilder(
+    column: $table.correctCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get wrongCount => $composableBuilder(
+    column: $table.wrongCount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuizQuestionExposuresTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuizQuestionExposuresTable> {
+  $$QuizQuestionExposuresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentFingerprint => $composableBuilder(
+    column: $table.contentFingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seenCount => $composableBuilder(
+    column: $table.seenCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctCount => $composableBuilder(
+    column: $table.correctCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get wrongCount => $composableBuilder(
+    column: $table.wrongCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuizQuestionExposuresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuizQuestionExposuresTable> {
+  $$QuizQuestionExposuresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentFingerprint => $composableBuilder(
+    column: $table.contentFingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get topic =>
+      $composableBuilder(column: $table.topic, builder: (column) => column);
+
+  GeneratedColumn<int> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seenCount =>
+      $composableBuilder(column: $table.seenCount, builder: (column) => column);
+
+  GeneratedColumn<int> get correctCount => $composableBuilder(
+    column: $table.correctCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get wrongCount => $composableBuilder(
+    column: $table.wrongCount,
+    builder: (column) => column,
+  );
+}
+
+class $$QuizQuestionExposuresTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuizQuestionExposuresTable,
+          QuizQuestionExposure,
+          $$QuizQuestionExposuresTableFilterComposer,
+          $$QuizQuestionExposuresTableOrderingComposer,
+          $$QuizQuestionExposuresTableAnnotationComposer,
+          $$QuizQuestionExposuresTableCreateCompanionBuilder,
+          $$QuizQuestionExposuresTableUpdateCompanionBuilder,
+          (
+            QuizQuestionExposure,
+            BaseReferences<
+              _$AppDatabase,
+              $QuizQuestionExposuresTable,
+              QuizQuestionExposure
+            >,
+          ),
+          QuizQuestionExposure,
+          PrefetchHooks Function()
+        > {
+  $$QuizQuestionExposuresTableTableManager(
+    _$AppDatabase db,
+    $QuizQuestionExposuresTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuizQuestionExposuresTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$QuizQuestionExposuresTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$QuizQuestionExposuresTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> canonicalKey = const Value.absent(),
+                Value<String> contentFingerprint = const Value.absent(),
+                Value<String> questionType = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
+                Value<String> topic = const Value.absent(),
+                Value<int> lastSeenAt = const Value.absent(),
+                Value<int> seenCount = const Value.absent(),
+                Value<int> correctCount = const Value.absent(),
+                Value<int> wrongCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuizQuestionExposuresCompanion(
+                id: id,
+                canonicalKey: canonicalKey,
+                contentFingerprint: contentFingerprint,
+                questionType: questionType,
+                sourceId: sourceId,
+                topic: topic,
+                lastSeenAt: lastSeenAt,
+                seenCount: seenCount,
+                correctCount: correctCount,
+                wrongCount: wrongCount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String canonicalKey,
+                required String contentFingerprint,
+                required String questionType,
+                Value<String?> sourceId = const Value.absent(),
+                Value<String> topic = const Value.absent(),
+                required int lastSeenAt,
+                Value<int> seenCount = const Value.absent(),
+                Value<int> correctCount = const Value.absent(),
+                Value<int> wrongCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuizQuestionExposuresCompanion.insert(
+                id: id,
+                canonicalKey: canonicalKey,
+                contentFingerprint: contentFingerprint,
+                questionType: questionType,
+                sourceId: sourceId,
+                topic: topic,
+                lastSeenAt: lastSeenAt,
+                seenCount: seenCount,
+                correctCount: correctCount,
+                wrongCount: wrongCount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuizQuestionExposuresTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuizQuestionExposuresTable,
+      QuizQuestionExposure,
+      $$QuizQuestionExposuresTableFilterComposer,
+      $$QuizQuestionExposuresTableOrderingComposer,
+      $$QuizQuestionExposuresTableAnnotationComposer,
+      $$QuizQuestionExposuresTableCreateCompanionBuilder,
+      $$QuizQuestionExposuresTableUpdateCompanionBuilder,
+      (
+        QuizQuestionExposure,
+        BaseReferences<
+          _$AppDatabase,
+          $QuizQuestionExposuresTable,
+          QuizQuestionExposure
+        >,
+      ),
+      QuizQuestionExposure,
+      PrefetchHooks Function()
     >;
 
 class $AppDatabaseManager {
@@ -32629,4 +36276,8 @@ class $AppDatabaseManager {
       $$QuizQuestionsTableTableManager(_db, _db.quizQuestions);
   $$QuizAttemptsTableTableManager get quizAttempts =>
       $$QuizAttemptsTableTableManager(_db, _db.quizAttempts);
+  $$QuizAttemptAnswersTableTableManager get quizAttemptAnswers =>
+      $$QuizAttemptAnswersTableTableManager(_db, _db.quizAttemptAnswers);
+  $$QuizQuestionExposuresTableTableManager get quizQuestionExposures =>
+      $$QuizQuestionExposuresTableTableManager(_db, _db.quizQuestionExposures);
 }

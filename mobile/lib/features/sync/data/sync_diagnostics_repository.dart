@@ -75,6 +75,8 @@ class SyncDiagnosticsRepository {
   Future<void> clearAllLocalData() async {
     await _db.transaction(() async {
       // Child tables first to respect PRAGMA foreign_keys = ON cleanly.
+      await _db.delete(_db.quizAttemptAnswers).go();
+      await _db.delete(_db.quizQuestionExposures).go();
       await _db.delete(_db.quizAttempts).go();
       await _db.delete(_db.quizQuestions).go();
       await _db.delete(_db.interactiveQuizzes).go();

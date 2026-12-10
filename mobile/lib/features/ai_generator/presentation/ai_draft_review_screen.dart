@@ -61,6 +61,7 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
     final callback = widget.onRegenerateDraft;
     if (callback == null || _regeneratingDraftId != null) return;
     final current = _drafts[index];
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     setState(() => _regeneratingDraftId = current.draftId);
     try {
       final replacement = await callback(current);
@@ -71,15 +72,23 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Regenerated draft did not pass QA verification.'),
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'المسودة المُعاد توليدها لم تجتز فحص الجودة.'
+                  : 'Regenerated draft did not pass QA verification.',
+            ),
           ),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Regeneration failed: $e')),
+        SnackBar(
+          content: Text(
+            isAr ? 'فشل إعادة التوليد: $e' : 'Regeneration failed: $e',
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -90,18 +99,27 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
 
   Future<void> _saveApproved() async {
     if (_saving || _activeDrafts.isEmpty) return;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     setState(() => _saving = true);
     try {
       final savedIds = await widget.onApproveAndSave(_activeDrafts);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved ${savedIds.length} flashcards.')),
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'تم حفظ ${savedIds.length} بطاقة تعليمية.'
+                : 'Saved ${savedIds.length} flashcards.',
+          ),
+        ),
       );
       Navigator.of(context).pop(savedIds);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Save failed: $e')),
+        SnackBar(
+          content: Text(isAr ? 'فشل الحفظ: $e' : 'Save failed: $e'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -113,9 +131,12 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Review AI Flashcards'),
+        title: Text(
+          isAr ? 'مراجعة البطاقات المولّدة' : 'Review AI Flashcards',
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -128,7 +149,11 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.check),
-              label: Text('Save (${_activeDrafts.length})'),
+              label: Text(
+                isAr
+                    ? 'حفظ (${_activeDrafts.length})'
+                    : 'Save (${_activeDrafts.length})',
+              ),
             ),
           ),
         ],
@@ -141,9 +166,13 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
               padding: const EdgeInsets.all(12),
               color: theme.colorScheme.surfaceContainerHighest,
               child: Text(
-                '${widget.modelDisplayName ?? "FREE_ONLY_MODE"} • '
-                '${_drafts.length} verified drafts • '
-                '${widget.qaRejections.length} blocked by QA',
+                isAr
+                    ? '${widget.modelDisplayName ?? "الوضع المجاني"} • '
+                        '${_drafts.length} مسودة معتمدة • '
+                        '${widget.qaRejections.length} مرفوضة بالفحص'
+                    : '${widget.modelDisplayName ?? "FREE_ONLY_MODE"} • '
+                        '${_drafts.length} verified drafts • '
+                        '${widget.qaRejections.length} blocked by QA',
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -167,13 +196,21 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Chip(label: Text(draft.cardType.wireName)),
-                            const SizedBox(width: 8),
-                            Chip(label: Text(draft.difficulty)),
-                            const Spacer(),
+                            Expanded(
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: [
+                                  Chip(label: Text(draft.cardType.wireName)),
+                                  Chip(label: Text(draft.difficulty)),
+                                ],
+                              ),
+                            ),
                             IconButton(
-                              tooltip: 'Edit',
+                              visualDensity: VisualDensity.compact,
+                              tooltip: isAr ? 'تعديل' : 'Edit',
                               onPressed: isRejected
                                   ? null
                                   : () => _editDraft(index),
@@ -181,7 +218,8 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
                             ),
                             if (widget.onRegenerateDraft != null)
                               IconButton(
-                                tooltip: 'Regenerate',
+                                visualDensity: VisualDensity.compact,
+                                tooltip: isAr ? 'إعادة توليد' : 'Regenerate',
                                 onPressed: isRejected || isRegenerating
                                     ? null
                                     : () => _regenerate(index),
@@ -196,7 +234,10 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
                                     : const Icon(Icons.refresh),
                               ),
                             IconButton(
-                              tooltip: isRejected ? 'Restore' : 'Reject',
+                              visualDensity: VisualDensity.compact,
+                              tooltip: isRejected
+                                  ? (isAr ? 'استعادة' : 'Restore')
+                                  : (isAr ? 'استبعاد' : 'Reject'),
                               onPressed: () {
                                 setState(() {
                                   _drafts[index] = draft.copyWith(
@@ -242,12 +283,16 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
                         ],
                         const SizedBox(height: 8),
                         Text(
-                          'Explanation: ${draft.explanation}',
+                          isAr
+                              ? 'الشرح: ${draft.explanation}'
+                              : 'Explanation: ${draft.explanation}',
                           style: theme.textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Source (${draft.documentTitleSnapshot}): "${draft.sourceQuote}"',
+                          isAr
+                              ? 'المصدر (${draft.documentTitleSnapshot}): "${draft.sourceQuote}"'
+                              : 'Source (${draft.documentTitleSnapshot}): "${draft.sourceQuote}"',
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontStyle: FontStyle.italic,
                           ),
@@ -297,27 +342,34 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     return AlertDialog(
-      title: const Text('Edit AI Flashcard'),
+      title: Text(isAr ? 'تعديل البطاقة الذكية' : 'Edit AI Flashcard'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _qCtrl,
-              decoration: const InputDecoration(labelText: 'Question'),
+              decoration: InputDecoration(
+                labelText: isAr ? 'السؤال' : 'Question',
+              ),
               maxLines: 3,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _aCtrl,
-              decoration: const InputDecoration(labelText: 'Answer'),
+              decoration: InputDecoration(
+                labelText: isAr ? 'الإجابة' : 'Answer',
+              ),
               maxLines: 3,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _eCtrl,
-              decoration: const InputDecoration(labelText: 'Explanation'),
+              decoration: InputDecoration(
+                labelText: isAr ? 'الشرح' : 'Explanation',
+              ),
               maxLines: 4,
             ),
           ],
@@ -326,7 +378,7 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(isAr ? 'إلغاء' : 'Cancel'),
         ),
         FilledButton(
           onPressed: () {
@@ -343,7 +395,7 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
               ),
             );
           },
-          child: const Text('Apply'),
+          child: Text(isAr ? 'تطبيق' : 'Apply'),
         ),
       ],
     );

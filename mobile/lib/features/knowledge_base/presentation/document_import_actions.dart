@@ -292,6 +292,108 @@ class DocumentImportActions {
     }
   }
 
+  /// Runs Android native `PdfRenderer` + [HybridOcrService] recovery on any
+  /// `needs_ocr` pages of an imported PDF document and refreshes the search index.
+  static Future<bool> runPdfOcrRecovery({
+    required BuildContext context,
+    required WidgetRef ref,
+    required String documentId,
+    required String pdfPath,
+  }) async {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final messenger = ScaffoldMessenger.of(context);
+    final rasterizer = ref.read(pdfPageRasterizerProvider);
+    if (!rasterizer.isAvailable) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'تصيير صفحات PDF للـ OCR متاح على أجهزة Android فقط.'
+                : 'PDF page rasterization for OCR is only supported on Android.',
+          ),
+        ),
+      );
+      return false;
+    }
+
+    final allowCloud = await _ensureMultimodalConsent(
+      context: context,
+      ref: ref,
+      isAudio: false,
+    );
+
+    if (context.mounted) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 30),
+          content: Text(
+            isAr
+                ? 'جارٍ تحويل صفحات PDF المتضررة/الممسوحة ضوئيًا وتشغيل OCR...'
+                : 'Rasterizing scanned/damaged PDF pages for OCR recovery...',
+          ),
+        ),
+      );
+    }
+
+    try {
+      final batch =
+          await ref.read(ocrSttIngestionServiceProvider).processPdfNeedsOcrPages(
+                documentId: documentId,
+                pdfPath: pdfPath,
+                rasterizer: rasterizer,
+                ocrService: ref.read(hybridOcrServiceProvider),
+                allowCloudEscalation: allowCloud,
+              );
+      messenger.hideCurrentSnackBar();
+      if (batch.extractedUnits > 0) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              isAr
+                  ? 'تم استخراج نص ${batch.extractedUnits}/${batch.totalUnits} صفحات من ملف PDF عبر OCR بنجاح!'
+                  : 'Recovered text from ${batch.extractedUnits}/${batch.totalUnits} PDF page(s) via OCR!',
+            ),
+          ),
+        );
+        return true;
+      }
+      messenger.showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 6),
+          content: Text(
+            isAr
+                ? 'تعذر استخراج نص واضح من صفحات PDF (${allowCloud ? "دقة منخفضة أو فشل OCR" : "مطلوب موافقة المعالجة السحابية"}).'
+                : 'Could not recover readable PDF text (${allowCloud ? "OCR failed/low confidence" : "cloud consent required"}).',
+          ),
+          action: SnackBarAction(
+            label: isAr ? 'إعادة المحاولة' : 'Retry',
+            onPressed: () {
+              if (context.mounted) {
+                runPdfOcrRecovery(
+                  context: context,
+                  ref: ref,
+                  documentId: documentId,
+                  pdfPath: pdfPath,
+                );
+              }
+            },
+          ),
+        ),
+      );
+      return false;
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isAr ? 'تعذر تشغيل OCR لملف PDF: $e' : 'PDF OCR recovery failed: $e',
+          ),
+        ),
+      );
+      return false;
+    }
+  }
+
   /// Opens the native Android file picker, ingests the chosen file into
   /// [DocumentKnowledgeRepository], and automatically triggers OCR (images) or
   /// STT (audio). Returns the imported `documentId`, or `null` if cancelled.
@@ -354,19 +456,99 @@ class DocumentImportActions {
           );
         }
       } else {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              outcome.deduplicated
-                  ? (isAr
-                      ? 'هذا الملف مرفوع مسبقًا وجاهز للتحليل.'
-                      : 'This document is already imported and ready.')
-                  : (isAr
-                      ? 'تم رفع الملف وتحليله وفهرسته بنجاح!'
-                      : 'Document imported, extracted, and indexed successfully!'),
+        final extResult = outcome.extractionResult;
+        final status = extResult?.extractionStatus ?? '';
+        final totalUnits = extResult?.totalUnits ?? 0;
+        final extractedUnits = extResult?.extractedUnits ?? 0;
+        final warnings = extResult?.warnings ?? const <String>[];
+        final needsPdfOcr = ext == 'pdf' &&
+            (status == 'needs_ocr' ||
+                warnings.any(
+                  (w) =>
+                      w.contains('WARN_SCANNED_PAGE_NEEDS_OCR') ||
+                      w.contains('WARN_ARABIC_FONT_GARBLE') ||
+                      w.contains('WARN_QUARANTINED_UNIT'),
+                ));
+        final hasQualityIssue = status == 'needs_ocr' ||
+            status == 'low_quality' ||
+            status == 'partial' ||
+            status == 'failed' ||
+            warnings.any(
+              (w) =>
+                  w.contains('WARN_QUARANTINED_UNIT') ||
+                  w.contains('WARN_ARABIC_FONT_GARBLE') ||
+                  w.contains('WARN_SCANNED_PAGE_NEEDS_OCR'),
+            );
+
+        if (outcome.deduplicated) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                isAr
+                    ? 'هذا الملف مرفوع مسبقًا وجاهز للتحليل.'
+                    : 'This document is already imported and ready.',
+              ),
             ),
-          ),
-        );
+          );
+        } else if (hasQualityIssue) {
+          final storedDoc = await repo.getDocument(outcome.documentId);
+          final effectivePdfPath = storedDoc?.localPath ?? pickedPath;
+          final allUnreadable = extractedUnits == 0;
+          final canOfferPdfOcr =
+              needsPdfOcr && ref.read(pdfPageRasterizerProvider).isAvailable;
+          var autoRecovered = false;
+          if (canOfferPdfOcr && context.mounted) {
+            autoRecovered = await runPdfOcrRecovery(
+              context: context,
+              ref: ref,
+              documentId: outcome.documentId,
+              pdfPath: effectivePdfPath,
+            );
+          }
+          if (!autoRecovered) {
+            messenger.showSnackBar(
+              SnackBar(
+                duration: const Duration(seconds: 7),
+                backgroundColor: Colors.orange.shade800,
+                content: Text(
+                  allUnreadable
+                      ? (isAr
+                          ? 'تم حفظ الملف، لكن لم يتم استخراج نص صالح للقراءة ($extractedUnits/$totalUnits). يلزم OCR أو إعادة الاستخراج قبل استخدامه في الأسئلة أو البطاقات.'
+                          : 'Saved file, but no readable text could be extracted ($extractedUnits/$totalUnits). OCR or re-extraction is required before AI/Quiz use.')
+                      : (isAr
+                          ? 'تم استخراج جزء من الملف بنجاح ($extractedUnits/$totalUnits)، وتم عزل الوحدات التالفة أو الممسوحة ضوئيًا لحماية جودة الشرح والاختبارات.'
+                          : 'Partially extracted ($extractedUnits/$totalUnits); damaged/scanned units were quarantined to protect AI & quiz quality.'),
+                ),
+                action: canOfferPdfOcr
+                    ? SnackBarAction(
+                        label: isAr ? 'تشغيل OCR' : 'Run OCR',
+                        textColor: Colors.white,
+                        onPressed: () {
+                          if (context.mounted) {
+                            runPdfOcrRecovery(
+                              context: context,
+                              ref: ref,
+                              documentId: outcome.documentId,
+                              pdfPath: effectivePdfPath,
+                            );
+                          }
+                        },
+                      )
+                    : null,
+              ),
+            );
+          }
+        } else {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                isAr
+                    ? 'تم رفع الملف وتحليله وفهرسته بنجاح!'
+                    : 'Document imported, extracted, and indexed successfully!',
+              ),
+            ),
+          );
+        }
       }
       return outcome.documentId;
     } catch (e) {
@@ -480,5 +662,70 @@ class DocumentImportActions {
       }
       return null;
     }
+  }
+
+  /// Maps internal extraction status codes (`completed`, `partial`, `needs_ocr`,
+  /// `low_quality`, `failed`) into concise localized labels for UI badges.
+  static String localizedExtractionStatus(String status, bool isAr) {
+    return switch (status) {
+      'completed' || 'extracted' => isAr ? 'جاهز' : 'Ready',
+      'partial' => isAr ? 'مستخرج جزئيًا' : 'Partial',
+      'needs_ocr' => isAr ? 'يحتاج OCR' : 'Needs OCR',
+      'low_quality' => isAr ? 'جودة منخفضة' : 'Low Quality',
+      'failed' => isAr ? 'تعذر الاستخراج' : 'Failed',
+      _ => status,
+    };
+  }
+
+  /// Whether a document is a PDF that could benefit from Android OCR recovery.
+  static bool isPdfNeedingOcr(String fileExt, String extractionStatus) {
+    final normalizedExt = fileExt.toLowerCase().replaceFirst('.', '');
+    return normalizedExt == 'pdf' &&
+        (extractionStatus == 'needs_ocr' ||
+            extractionStatus == 'partial' ||
+            extractionStatus == 'low_quality');
+  }
+
+  /// Automatically recovers any attached PDFs in [documentIds] that still have
+  /// `pdf_page` units marked `needs_ocr` when Android `PdfRenderer` is available.
+  /// Returns `true` if at least one PDF recovered readable text via OCR.
+  static Future<bool> recoverPendingPdfOcrForDocuments({
+    required BuildContext context,
+    required WidgetRef ref,
+    required Iterable<String> documentIds,
+  }) async {
+    final ids = documentIds.where((id) => id.trim().isNotEmpty).toSet().toList();
+    if (ids.isEmpty || !ref.read(pdfPageRasterizerProvider).isAvailable) {
+      return false;
+    }
+
+    final db = ref.read(appDatabaseProvider);
+    final repo = ref.read(documentKnowledgeRepositoryProvider);
+    var anyRecovered = false;
+
+    for (final docId in ids) {
+      if (!context.mounted) break;
+      final doc = await repo.getDocument(docId);
+      if (doc == null || !isPdfNeedingOcr(doc.fileExt, doc.extractionStatus)) {
+        continue;
+      }
+      final docReports = await (db.select(db.documentUnitReports)
+            ..where((r) => r.documentId.equals(docId)))
+          .get();
+      final hasPendingPages = docReports.any(
+        (r) => r.unitType == 'pdf_page' && r.status == 'needs_ocr',
+      );
+      if (!hasPendingPages) continue;
+      if (!context.mounted) break;
+      final ok = await runPdfOcrRecovery(
+        context: context,
+        ref: ref,
+        documentId: doc.id,
+        pdfPath: doc.localPath,
+      );
+      if (ok) anyRecovered = true;
+    }
+
+    return anyRecovered;
   }
 }

@@ -45,7 +45,6 @@ class StructureAwareChunker {
     void flushPending() {
       if (pendingUnits.isEmpty) return;
       final combinedRaw = pendingUnits.map((u) => u.rawText).join('\n\n');
-      final combinedNorm = preprocessor.normalizeForSearch(combinedRaw);
       final first = pendingUnits.first;
       final last = pendingUnits.last;
       final parentIndices = pendingUnits.map((u) => u.chunkIndex).toList();
@@ -58,6 +57,11 @@ class StructureAwareChunker {
           config.overlapTokens > 0) {
         overlapPrefix = _tailWords(output.last.rawText, config.overlapTokens);
       }
+
+      final effectiveRaw = overlapPrefix.isEmpty
+          ? combinedRaw
+          : '$overlapPrefix\n$combinedRaw';
+      final effectiveNorm = preprocessor.normalizeForSearch(effectiveRaw);
 
       final locator = <String, Object?>{
         ...first.sourceLocator,
@@ -73,9 +77,9 @@ class StructureAwareChunker {
           chunkIndex: output.length,
           sectionLocalKey: pendingSection,
           contentType: 'text',
-          rawText: combinedRaw,
-          normalizedText: combinedNorm,
-          tokenCountEst: _countWords(combinedRaw),
+          rawText: effectiveRaw,
+          normalizedText: effectiveNorm,
+          tokenCountEst: _countWords(effectiveRaw),
           sourceLocator: locator,
           confidence: pendingUnits
               .map((u) => u.confidence)

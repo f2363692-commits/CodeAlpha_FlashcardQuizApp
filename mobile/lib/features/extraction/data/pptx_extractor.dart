@@ -69,30 +69,34 @@ class PptxExtractor {
           slideDoc.findAllElements('pic', namespaceUri: '*').isNotEmpty;
 
       final slideLines = <String>[];
-      // Extract non-table text paragraphs
-      for (final sp in slideDoc.findAllElements('sp', namespaceUri: '*')) {
+      // Extract non-table text paragraphs while skipping <mc:Fallback>
+      for (final sp in _findNonFallbackElements(slideDoc.rootElement, 'sp')) {
         final txBody = sp.getElement('txBody', namespaceUri: '*');
         if (txBody == null) continue;
         for (final pEl in txBody.findElements('p', namespaceUri: '*')) {
-          final pText = pEl
-              .findAllElements('t', namespaceUri: '*')
-              .map((t) => t.innerText)
-              .join();
+          final pText =
+              _findNonFallbackElements(pEl, 't').map((t) => t.innerText).join();
           if (pText.trim().isNotEmpty) {
             slideLines.add(pText);
           }
         }
       }
 
+      // Extract SmartArt diagram text linked from this slide (`ppt/diagrams/data*.xml`)
+      for (final diagramLine in _extractSlideSmartArt(files, slidePath)) {
+        if (!slideLines.contains(diagramLine)) {
+          slideLines.add(diagramLine);
+        }
+      }
+
       // Extract slide tables
       final tableTexts = <String>[];
-      for (final tbl in slideDoc.findAllElements('tbl', namespaceUri: '*')) {
+      for (final tbl in _findNonFallbackElements(slideDoc.rootElement, 'tbl')) {
         final rows = <String>[];
         for (final tr in tbl.findElements('tr', namespaceUri: '*')) {
           final cells = <String>[];
           for (final tc in tr.findElements('tc', namespaceUri: '*')) {
-            final cellText = tc
-                .findAllElements('t', namespaceUri: '*')
+            final cellText = _findNonFallbackElements(tc, 't')
                 .map((t) => t.innerText)
                 .join()
                 .trim();
@@ -299,7 +303,7 @@ class PptxExtractor {
     final notesDoc =
         XmlDocument.parse(utf8.decode(notesFile.content as List<int>));
     final lines = <String>[];
-    for (final sp in notesDoc.findAllElements('sp', namespaceUri: '*')) {
+    for (final sp in _findNonFallbackElements(notesDoc.rootElement, 'sp')) {
       final nvPr = sp.findAllElements('ph', namespaceUri: '*').firstOrNull;
       final phType = nvPr?.getAttribute('type');
       // Skip slide number placeholder in notes
@@ -307,8 +311,7 @@ class PptxExtractor {
       final txBody = sp.getElement('txBody', namespaceUri: '*');
       if (txBody == null) continue;
       for (final pEl in txBody.findElements('p', namespaceUri: '*')) {
-        final text = pEl
-            .findAllElements('t', namespaceUri: '*')
+        final text = _findNonFallbackElements(pEl, 't')
             .map((t) => t.innerText)
             .join();
         if (text.trim().isNotEmpty) {
@@ -317,5 +320,64 @@ class PptxExtractor {
       }
     }
     return lines.join('\n');
+  }
+
+  Iterable<XmlElement> _findNonFallbackElements(
+    XmlElement root,
+    String targetLocalName,
+  ) sync* {
+    for (final child in root.childElements) {
+      final local = child.name.local;
+      if (local == 'Fallback') continue;
+      if (local == targetLocalName) {
+        yield child;
+      }
+      yield* _findNonFallbackElements(child, targetLocalName);
+    }
+  }
+
+  List<String> _extractSlideSmartArt(
+    Map<String, ArchiveFile> files,
+    String slidePath,
+  ) {
+    final slideName = slidePath.split('/').last;
+    final relPath = 'ppt/slides/_rels/$slideName.rels';
+    final relFile = files[relPath];
+    if (relFile == null) return const <String>[];
+
+    final relDoc = XmlDocument.parse(utf8.decode(relFile.content as List<int>));
+    final out = <String>[];
+    for (final rel in relDoc.findAllElements('Relationship')) {
+      final type = rel.getAttribute('Type') ?? '';
+      final target = rel.getAttribute('Target') ?? '';
+      if (!type.contains('diagramData') && !target.contains('diagrams/data')) {
+        continue;
+      }
+      var normalizedPath = target.replaceAll('\\', '/');
+      while (normalizedPath.startsWith('../')) {
+        normalizedPath = normalizedPath.substring(3);
+      }
+      if (!normalizedPath.startsWith('ppt/')) {
+        normalizedPath = 'ppt/$normalizedPath';
+      }
+      final dataFile = files[normalizedPath];
+      if (dataFile == null) continue;
+      try {
+        final dataDoc =
+            XmlDocument.parse(utf8.decode(dataFile.content as List<int>));
+        for (final pt in dataDoc.findAllElements('pt', namespaceUri: '*')) {
+          final pointText = _findNonFallbackElements(pt, 't')
+              .map((t) => t.innerText)
+              .join()
+              .trim();
+          if (pointText.isNotEmpty && !out.contains(pointText)) {
+            out.add(pointText);
+          }
+        }
+      } catch (_) {
+        // Ignore malformed diagram XML; other slide content remains intact.
+      }
+    }
+    return out;
   }
 }

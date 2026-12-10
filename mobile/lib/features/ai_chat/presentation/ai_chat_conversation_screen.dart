@@ -6,6 +6,8 @@ import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../knowledge_base/presentation/document_import_actions.dart';
 import '../../privacy/data/privacy_consent_service.dart';
+import '../../professor/domain/professor_models.dart';
+import '../../professor/presentation/professor_mode_controls.dart';
 import '../../rag/data/hybrid_rag_engine.dart';
 import '../../rag/data/offline_study_responder.dart';
 import '../data/ai_chat_repository.dart';
@@ -37,6 +39,9 @@ class _AiChatConversationScreenState
   final _scrollCtrl = ScrollController();
 
   late String _title;
+  late ProfessorSessionConfig _professorConfig;
+  late ProfessorLearningMemory _learningMemory;
+  ProfessorDocumentProfile _profile = const ProfessorDocumentProfile.empty();
   List<ChatMessageRecord> _messages = const <ChatMessageRecord>[];
   List<Document> _attachedDocs = const <Document>[];
   List<String> _followUps = const <String>[];
@@ -50,6 +55,8 @@ class _AiChatConversationScreenState
   void initState() {
     super.initState();
     _title = widget.conversation.title;
+    _professorConfig = widget.conversation.professorConfig;
+    _learningMemory = widget.conversation.learningMemory;
     _scrollCtrl.addListener(_onScroll);
     _loadState();
   }
@@ -92,17 +99,51 @@ class _AiChatConversationScreenState
 
   Future<void> _loadState() async {
     final chatRepo = ref.read(aiChatRepositoryProvider);
+    final profSvc = ref.read(professorModeServiceProvider);
     final conv = await chatRepo.getConversation(widget.conversation.id);
     final docs = await chatRepo.listConversationDocuments(widget.conversation.id);
     final msgs = await chatRepo.getMessages(widget.conversation.id);
+    final profile = await profSvc.buildScopedProfile(
+      docs.map((d) => d.id).toSet(),
+    );
     if (!mounted) return;
     setState(() {
-      if (conv != null) _title = conv.title;
+      if (conv != null) {
+        _title = conv.title;
+        _professorConfig = conv.professorConfig;
+        _learningMemory = conv.learningMemory;
+      }
       _attachedDocs = docs;
       _messages = msgs;
+      _profile = profile;
       _loading = false;
     });
     _scrollToBottom(force: true);
+  }
+
+  Future<void> _updateProfessorConfig(ProfessorSessionConfig next) async {
+    setState(() => _professorConfig = next);
+    await ref
+        .read(aiChatRepositoryProvider)
+        .updateProfessorConfig(widget.conversation.id, next);
+  }
+
+  Future<void> _runProfessorQuickAction(
+    ProfessorQuickAction action,
+    String prompt,
+  ) async {
+    final nextStyle = switch (action) {
+      ProfessorQuickAction.explainMore => ProfessorExplanationStyle.detailed,
+      ProfessorQuickAction.simplify => ProfessorExplanationStyle.simplified,
+      ProfessorQuickAction.moreExample =>
+        ProfessorExplanationStyle.practicalExamples,
+      ProfessorQuickAction.compare => ProfessorExplanationStyle.compareConcepts,
+      ProfessorQuickAction.stepByStep => ProfessorExplanationStyle.stepByStep,
+    };
+    await _updateProfessorConfig(
+      _professorConfig.copyWith(enabled: true, explanationStyle: nextStyle),
+    );
+    await _send(prompt);
   }
 
   Future<bool> _ensureCloudConsent(bool isAr) async {
@@ -181,11 +222,24 @@ class _AiChatConversationScreenState
         return;
       }
 
+      if (mounted && _attachedDocs.isNotEmpty) {
+        final recovered =
+            await DocumentImportActions.recoverPendingPdfOcrForDocuments(
+          context: context,
+          ref: ref,
+          documentIds: _attachedDocs.map((d) => d.id),
+        );
+        if (recovered && mounted) {
+          await _loadState();
+        }
+      }
+
       await chatRepo.sendMessage(
         conversationId: widget.conversation.id,
         userText: text,
         allowOpenEndedChat: true,
         skipPersistingUserMessage: skipPersistingUserMessage,
+        isArabicUi: isAr,
       );
       if (!mounted || _generationToken != myToken) return;
       setState(() => _offlineModeActive = false);
@@ -196,6 +250,35 @@ class _AiChatConversationScreenState
 
       // Offline fallback strictly scoped to THIS conversation's documents only.
       final scopedIds = _attachedDocs.map((d) => d.id).toSet();
+      if (_professorConfig.enabled) {
+        final profSvc = ref.read(professorModeServiceProvider);
+        final historyPayload = _messages
+            .where((m) => m.role == 'user' || m.role == 'assistant')
+            .map((m) => <String, String>{'role': m.role, 'content': m.content})
+            .toList();
+        final profRes = await profSvc.askProfessor(
+          query: text,
+          documentIds: scopedIds,
+          config: _professorConfig,
+          memory: _learningMemory,
+          conversationHistory: historyPayload,
+          isArabicUi: isAr,
+          offlineOnly: true,
+        );
+        await chatRepo.saveOfflineAssistantReply(
+          conversationId: widget.conversation.id,
+          response: profRes.response,
+          updatedMemory: profRes.updatedMemory,
+        );
+        if (!mounted || _generationToken != myToken) return;
+        setState(() {
+          _offlineModeActive = true;
+          _followUps = profRes.followUpPrompts;
+        });
+        await _loadState();
+        return;
+      }
+
       final rag = ref.read(hybridRagEngineProvider);
       final chunks = scopedIds.isEmpty
           ? const <RagRetrievedChunk>[]
@@ -372,6 +455,17 @@ class _AiChatConversationScreenState
             picked.id,
             linkSource: 'explicit_share',
           );
+      if (mounted &&
+          DocumentImportActions.isPdfNeedingOcr(
+            picked.fileExt,
+            picked.extractionStatus,
+          )) {
+        await DocumentImportActions.recoverPendingPdfOcrForDocuments(
+          context: context,
+          ref: ref,
+          documentIds: <String>[picked.id],
+        );
+      }
       await _loadState();
     }
   }
@@ -411,7 +505,7 @@ class _AiChatConversationScreenState
               ),
               const SizedBox(height: 6),
               Text(
-                '${doc.fileExt.toUpperCase()} • ${doc.extractionStatus} • ${chunks.length} ${isAr ? "مقاطع" : "chunks"}',
+                '${doc.fileExt.toUpperCase()} • ${DocumentImportActions.localizedExtractionStatus(doc.extractionStatus, isAr)} • ${chunks.length} ${isAr ? "مقاطع" : "chunks"}',
                 style: Theme.of(ctx).textTheme.labelSmall,
               ),
               const Divider(height: 20),
@@ -422,9 +516,32 @@ class _AiChatConversationScreenState
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
+                  if (DocumentImportActions.isPdfNeedingOcr(
+                        doc.fileExt,
+                        doc.extractionStatus,
+                      ) &&
+                      ref.read(pdfPageRasterizerProvider).isAvailable)
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        Navigator.of(ctx).pop();
+                        final ok = await DocumentImportActions.runPdfOcrRecovery(
+                          context: context,
+                          ref: ref,
+                          documentId: doc.id,
+                          pdfPath: doc.localPath,
+                        );
+                        if (ok && mounted) {
+                          await _loadState();
+                        }
+                      },
+                      icon: const Icon(Icons.document_scanner_outlined),
+                      label: Text(isAr ? 'تشغيل OCR' : 'Run OCR'),
+                    ),
                   TextButton.icon(
                     onPressed: () async {
                       Navigator.of(ctx).pop();
@@ -603,6 +720,17 @@ class _AiChatConversationScreenState
                     ),
                   ),
                 ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+                child: ProfessorModeControlBar(
+                  compact: true,
+                  config: _professorConfig,
+                  sourceCount: _attachedDocs.length,
+                  profile: _profile,
+                  memory: _learningMemory,
+                  onConfigChanged: _updateProfessorConfig,
+                ),
+              ),
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
@@ -683,6 +811,12 @@ class _AiChatConversationScreenState
                                 content: m.content,
                                 citations: m.citations,
                                 abstained: m.abstained,
+                                showProfessorActions:
+                                    _professorConfig.enabled &&
+                                    isLastAssistant &&
+                                    !_sending,
+                                topicHint: _learningMemory.currentTopic,
+                                onProfessorAction: _runProfessorQuickAction,
                                 onRegenerate: isLastAssistant && !_sending
                                     ? _regenerateLast
                                     : null,
@@ -836,6 +970,9 @@ class _ModernMessageBubble extends StatelessWidget {
     required this.content,
     required this.citations,
     required this.abstained,
+    this.showProfessorActions = false,
+    this.topicHint = '',
+    this.onProfessorAction,
     this.onRegenerate,
   });
 
@@ -843,6 +980,10 @@ class _ModernMessageBubble extends StatelessWidget {
   final String content;
   final List<RagCitation> citations;
   final bool abstained;
+  final bool showProfessorActions;
+  final String topicHint;
+  final void Function(ProfessorQuickAction action, String prompt)?
+      onProfessorAction;
   final VoidCallback? onRegenerate;
 
   @override
@@ -876,37 +1017,27 @@ class _ModernMessageBubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (isUser)
-              SelectableText(
-                content,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                    ),
+              Directionality(
+                textDirection: RichMarkdownMessage.detectTextDirection(
+                  content,
+                  fallback: Directionality.of(context),
+                ),
+                child: SelectableText(
+                  content,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                      ),
+                ),
               )
             else
               RichMarkdownMessage(markdown: content),
-            if (citations.isNotEmpty) ...[
-              const Divider(height: 18),
-              Text(
-                isAr ? 'المصادر الموثّقة:' : 'Verified Sources:',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 6),
-              ...citations.map(
-                (c) => Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 4),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '• ${c.documentTitle}: "${c.sourceQuote}"',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
+            ProfessorVerifiedCitationsBlock(citations: citations),
+            if (!isUser && showProfessorActions && onProfessorAction != null) ...[
+              const SizedBox(height: 8),
+              ProfessorQuickActionBar(
+                topicHint: topicHint,
+                disabled: false,
+                onActionTap: onProfessorAction!,
               ),
             ],
             if (!isUser) ...[
