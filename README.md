@@ -1,5 +1,28 @@
 # Flashcard Quiz App
 
+**CodeAlpha App Development Internship — Task 1**
+
+An offline-first flashcard study app built with **Flutter**, **Riverpod** and **SQLite (Drift)**, in Arabic (RTL) and English (LTR).
+
+| CodeAlpha requirement | Where it lives in the app |
+| --- | --- |
+| Question on the front, answer on the back, with a "Show Answer" button | Study session screen (`Show Answer` / `Hide Answer`) |
+| Navigate with "Next" and "Previous" | Study session screen |
+| Add, edit and delete flashcards | Study tab: the add button and each card's menu |
+| Simple, clean UI | Material 3, light and dark themes |
+
+Beyond the brief: decks, FSRS-5 spaced repetition, study statistics, local search, media cards, backup, and optional AI study tools that need a network connection.
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+The full documentation below is in Arabic.
+
+---
+
 تطبيق بطاقات تعليمية ذكي يعمل وفق مبدأ **Offline-First** باستخدام **Flutter + SQLite/Drift + Riverpod + FSRS-5**، ومتكامل مع بوابة ذكاء اصطناعي آمنة على **Cloudflare Workers (`FREE_ONLY_MODE`)** لتوفير المحادثة الدراسية ومساعد الدراسة وتوليد البطاقات واستخراج النصوص والنسخ الاحتياطي، دون تخزين أي مفاتيح API داخل تطبيق الهاتف.
 
 ---
